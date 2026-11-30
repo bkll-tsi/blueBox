@@ -21,7 +21,7 @@ C:\xampp\htdocs\
 Exemplo:
 
 ```text
-C:\xampp\htdocs\agenda-facil\
+C:\xampp\htdocs\blueBox\
 ```
 
 ## 3. Abrindo o projeto
@@ -29,7 +29,7 @@ C:\xampp\htdocs\agenda-facil\
 Com Apache ativo:
 
 ```text
-http://localhost/agenda-facil/
+http://localhost/blueBox/
 ```
 
 ## 4. phpMyAdmin
@@ -40,22 +40,22 @@ Com MySQL ativo:
 http://localhost/phpmyadmin
 ```
 
-Importe `database/database.sql` depois de personalizá-lo para o banco do projeto.
+Importe `database/database.sql` no phpMyAdmin. O script cria o banco `bluebox` (utf8mb4) e as tabelas do projeto.
 
-## 5. Configuração local do banco
+## 5. Configuração local
 
 Copie:
 
 ```text
-backend/config/database.example.php
+backend/Config/config.local.example.php
 ```
 
 para:
 
 ```text
-backend/config/database.php
+backend/Config/config.local.php
 ```
 
-Depois ajuste nome do banco, usuário e senha de acordo com o ambiente local.
+Depois ajuste a URL, o banco e o driver de e-mail de acordo com o ambiente local.
 
-`database.php` não deverá ser enviado ao GitHub.
+`config.local.php` não deverá ser enviado ao GitHub: ele está no `.gitignore` e é o único arquivo que guarda credenciais. Os valores padrão de `backend/Config/app.php`, `backend/Config/database.php` e `backend/Config/mail.php` são versionados e não contêm segredos.
