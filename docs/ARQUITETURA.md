@@ -31,3 +31,19 @@ PHP
   ↓
 MySQL
 ```
+
+## Camadas de domínio
+
+```text
+Controller → Service → Repository → PDO → MySQL
+                 │           │
+                 ▼           ▼
+             DTO/Entity   Entity::fromRow()
+```
+
+- `Models/`: entidades `final readonly` com `fromRow()`/`toArray()` e invariantes. Não acessam banco.
+- `DTO/`: objetos de transporte/leitura por caso de uso e papel. Não acessam banco.
+- `Repositories/`: única porta de SQL do agregado. Devolvem Entity/DTO, nunca array de linha.
+- `Services/`: donos da transação e das regras de caso de uso.
+
+Os contratos compartilhados (Models, DTOs e Repositories) ficam em `backend/Models`, `backend/DTO` e `backend/Repositories`.

@@ -1,0 +1,182 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repositories;
+
+use App\Core\Database;
+use App\Models\Enums\Papel;
+use App\Models\Enums\StatusUsuario;
+use App\Models\Usuario;
+use App\Validation\EmailValidator;
+use PDO;
+
+/**
+ * Única porta de entrada/saída da tabela usuarios.
+ */
+final class UsuarioRepository
+{
+    private PDO $pdo;
+
+    public function __construct(?PDO $pdo = null)
+    {
+        $this->pdo = $pdo ?? Database::pdo();
+    }
+
+    public function findByEmail(string $email): ?Usuario
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT ' . $this->columns() . '
+             FROM usuarios u
+             JOIN contas c ON c.id = u.conta_id
+             WHERE u.email = :email AND u.excluido_em IS NULL AND c.excluido_em IS NULL
+             LIMIT 1'
+        );
+        $stmt->execute(['email' => EmailValidator::normalize($email)]);
+
+        return $this->hydrate($stmt->fetch(PDO::FETCH_ASSOC));
+    }
+
+    public function findById(int $id): ?Usuario
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT ' . $this->columns() . '
+             FROM usuarios u
+             JOIN contas c ON c.id = u.conta_id
+             WHERE u.id = :id AND u.excluido_em IS NULL AND c.excluido_em IS NULL
+             LIMIT 1'
+        );
+        $stmt->execute(['id' => $id]);
+
+        return $this->hydrate($stmt->fetch(PDO::FETCH_ASSOC));
+    }
+
+    /**
+     * Usa FOR UPDATE dentro da transação do service.
+     */
+    public function findForUpdate(int $id): ?Usuario
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT ' . $this->columns() . '
+             FROM usuarios u
+             JOIN contas c ON c.id = u.conta_id
+             WHERE u.id = :id AND u.excluido_em IS NULL AND c.excluido_em IS NULL
+             LIMIT 1 FOR UPDATE'
+        );
+        $stmt->execute(['id' => $id]);
+
+        return $this->hydrate($stmt->fetch(PDO::FETCH_ASSOC));
+    }
+
+    public function create(
+        int $contaId,
+        string $nome,
+        string $sobrenome,
+        string $email,
+        string $whatsapp,
+        string $senhaHash,
+        Papel $papel = Papel::Colaborador,
+        StatusUsuario $status = StatusUsuario::Pendente,
+        bool $emailConfirmado = false
+    ): int {
+        $stmt = $this->pdo->prepare(
+            'INSERT INTO usuarios
+                (conta_id, nome, sobrenome, email, whatsapp, senha_hash, papel, status, email_confirmado_em)
+             VALUES
+                (:conta_id, :nome, :sobrenome, :email, :whatsapp, :senha_hash, :papel, :status, :confirmado_em)'
+        );
+        $stmt->execute([
+            'conta_id' => $contaId,
+            'nome' => $nome,
+            'sobrenome' => $sobrenome,
+            'email' => EmailValidator::normalize($email),
+            'whatsapp' => $whatsapp,
+            'senha_hash' => $senhaHash,
+            'papel' => $papel->value,
+            'status' => $status->value,
+            'confirmado_em' => $emailConfirmado ? date('Y-m-d H:i:s') : null,
+        ]);
+
+        return (int) $this->pdo->lastInsertId();
+    }
+
+    public function confirmarEmail(int $id): void
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE usuarios
+             SET status = :status, email_confirmado_em = NOW(), atualizado_em = NOW()
+             WHERE id = :id'
+        );
+        $stmt->execute(['status' => StatusUsuario::Ativo->value, 'id' => $id]);
+    }
+
+    public function touchLastAccess(int $id): void
+    {
+        $stmt = $this->pdo->prepare('UPDATE usuarios SET ultimo_acesso_em = NOW() WHERE id = :id');
+        $stmt->execute(['id' => $id]);
+    }
+
+    /**
+     * Atualização de hash sem invalidar a sessão corrente (rehash pós-login).
+     */
+    public function updatePasswordHash(int $id, string $hash): void
+    {
+        $stmt = $this->pdo->prepare('UPDATE usuarios SET senha_hash = :hash WHERE id = :id');
+        $stmt->execute(['hash' => $hash, 'id' => $id]);
+    }
+
+    /**
+     * Troca de senha com invalidação das sessões antigas (reset/convite).
+     */
+    public function alterarSenha(int $id, string $hash): void
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE usuarios
+             SET senha_hash = :hash, session_version = session_version + 1, atualizado_em = NOW()
+             WHERE id = :id'
+        );
+        $stmt->execute(['hash' => $hash, 'id' => $id]);
+    }
+
+    /**
+     * Remoção de colaborador: inativa e invalida as sessões antigas.
+     */
+    public function desativar(int $id): void
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE usuarios
+             SET status = :status, session_version = session_version + 1, atualizado_em = NOW()
+             WHERE id = :id'
+        );
+        $stmt->execute(['status' => StatusUsuario::Inativo->value, 'id' => $id]);
+    }
+
+    public function invalidarSessoesDaConta(int $contaId): void
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE usuarios SET session_version = session_version + 1 WHERE conta_id = :conta_id'
+        );
+        $stmt->execute(['conta_id' => $contaId]);
+    }
+
+    public function emailExists(string $email): bool
+    {
+        $stmt = $this->pdo->prepare('SELECT 1 FROM usuarios WHERE email = :email LIMIT 1');
+        $stmt->execute(['email' => EmailValidator::normalize($email)]);
+
+        return $stmt->fetchColumn() !== false;
+    }
+
+    private function columns(): string
+    {
+        return 'u.id, u.conta_id, u.nome, u.sobrenome, u.email, u.whatsapp, u.senha_hash,
+                u.papel, u.status, u.pode_editar_negocio, u.pode_excluir_negocio,
+                u.pode_fechar_negocio, u.email_confirmado_em, u.session_version, u.ultimo_acesso_em,
+                c.nome_empresa, c.status_conta, c.trial_fim, c.plano_codigo';
+    }
+
+    private function hydrate(mixed $row): ?Usuario
+    {
+        return is_array($row) ? Usuario::fromRow($row) : null;
+    }
+}
