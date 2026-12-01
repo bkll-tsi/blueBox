@@ -45,7 +45,14 @@ final class Router
     {
         $params = [];
         $regex = preg_replace_callback('/\{([a-zA-Z_][a-zA-Z0-9_]*)\}/', static function (array $m) use (&$params): string {
-            $params[] = $m[1];
+            $name = $m[1];
+            $params[] = $name;
+
+            // {id} continua numérico. O token opaco do convite é hex de 64 caracteres.
+            if ($name === 'token') {
+                return '([0-9a-fA-F]{64})';
+            }
+
             return '([0-9]+)';
         }, $path);
 
