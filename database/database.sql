@@ -13,6 +13,7 @@ SET time_zone = '-03:00';
 SET FOREIGN_KEY_CHECKS = 0;
 
 DROP TABLE IF EXISTS rate_limits;
+DROP TABLE IF EXISTS recuperacao_senha;
 DROP TABLE IF EXISTS confirmacao_email;
 DROP TABLE IF EXISTS usuarios;
 DROP TABLE IF EXISTS contas;
@@ -92,6 +93,24 @@ CREATE TABLE confirmacao_email (
     PRIMARY KEY (id),
     KEY idx_confirmacao_usuario (usuario_id, usado_em, expira_em),
     CONSTRAINT fk_confirmacao_usuario FOREIGN KEY (usuario_id)
+        REFERENCES usuarios (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------
+-- RECUPERACAO DE SENHA
+-- ----------------------------------------------------------
+CREATE TABLE recuperacao_senha (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    usuario_id BIGINT UNSIGNED NOT NULL,
+    codigo_hash CHAR(64) NOT NULL,
+    expira_em DATETIME NOT NULL,
+    tentativas TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    usado_em DATETIME NULL,
+    ip VARCHAR(45) NULL,
+    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_recuperacao_usuario (usuario_id, usado_em, expira_em),
+    CONSTRAINT fk_recuperacao_usuario FOREIGN KEY (usuario_id)
         REFERENCES usuarios (id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
