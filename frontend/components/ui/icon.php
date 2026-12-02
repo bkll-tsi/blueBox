@@ -10,7 +10,7 @@ declare(strict_types=1);
  * @var string $icon
  */
 $icon = is_string($icon ?? null) ? $icon : 'circle';
-$isNavIcon = in_array($icon, ['nav-painel', 'nav-funil', 'nav-clientes', 'nav-execucoes', 'nav-relatorios'], true);
+$isNavIcon = in_array($icon, ['nav-painel', 'nav-funil', 'nav-clientes', 'nav-servicos', 'nav-execucoes', 'nav-relatorios'], true);
 $viewBox = $isNavIcon ? '0 0 18 18' : '0 0 24 24';
 $iconSize = $isNavIcon ? 18 : 20;
 
@@ -18,6 +18,7 @@ $paths = match ($icon) {
     'nav-painel' => '<path d="M2.25 8.25L9 2.25L15.75 8.25V15.75H2.25V8.25Z" stroke-width="1.5"/>',
     'nav-funil' => '<path d="M2.25 3H15.75L10.5 9.75V15L7.5 13.5V9.75L2.25 3Z" stroke-width="1.5"/>',
     'nav-clientes' => '<path d="M9 6C9 7.24264 7.99264 8.25 6.75 8.25C5.50736 8.25 4.5 7.24264 4.5 6C4.5 4.75736 5.50736 3.75 6.75 3.75C7.99264 3.75 9 4.75736 9 6Z" stroke-width="1.5"/><path d="M2.25 15C2.25 12 4.5 10.5 6.75 10.5C9 10.5 11.25 12 11.25 15M12.75 8.25C13.3467 8.25 13.919 8.01295 14.341 7.59099C14.7629 7.16903 15 6.59674 15 6C15 5.40326 14.7629 4.83097 14.341 4.40901C13.919 3.98705 13.3467 3.75 12.75 3.75" stroke-width="1.5"/>',
+    'nav-servicos' => '<path d="M9 2.25H5.25A2.25 2.25 0 0 0 3 4.5v3.75l7.5 7.5 6-6L9 2.25Z" stroke-width="1.5"/><circle cx="6.75" cy="6" r=".75" fill="currentColor" stroke="none"/>',
     'nav-execucoes' => '<path d="M2.25 5.25H6.75L8.25 6.75H15.75V14.25H2.25V5.25Z" stroke-width="1.5"/>',
     'nav-relatorios' => '<path d="M3 15V7.5M7.5 15V3M12 15V9M16.5 15H1.5" stroke-width="1.5"/>',
     'home' => '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
