@@ -26,6 +26,7 @@ final class Navigation
             ['key' => 'painel', 'label' => 'Painel de gestão', 'path' => '/painel', 'icon' => 'nav-painel', 'route' => 'dashboard.php'],
             ['key' => 'funil', 'label' => 'Funil de vendas', 'path' => '/funil', 'icon' => 'nav-funil', 'route' => 'funnel.php'],
             ['key' => 'clientes', 'label' => 'Clientes', 'path' => '/clientes', 'icon' => 'nav-clientes', 'route' => 'clients.php'],
+            ['key' => 'servicos', 'label' => 'Catálogo de serviços', 'path' => '/servicos', 'icon' => 'nav-servicos', 'route' => 'services.php'],
             ['key' => 'execucoes', 'label' => 'Serviços em execução', 'path' => '/servicos/execucao', 'icon' => 'nav-execucoes', 'route' => 'executions.php'],
             ['key' => 'relatorios', 'label' => 'Relatórios', 'path' => '/relatorios', 'icon' => 'nav-relatorios', 'route' => 'reports.php'],
         ];
@@ -75,7 +76,29 @@ final class Navigation
             return false;
         }
 
-        return $currentPath === $path || str_starts_with($currentPath, $path . '/');
+        if ($currentPath === $path) {
+            return true;
+        }
+
+        if (!str_starts_with($currentPath, $path . '/')) {
+            return false;
+        }
+
+        // Evita que um item pai (ex.: /servicos) fique ativo quando existe um
+        // item mais específico para a rota atual (ex.: /servicos/execucao).
+        foreach (array_merge(self::items(), self::settings()) as $outro) {
+            $outroPath = rtrim((string) ($outro['path'] ?? ''), '/');
+
+            if ($outroPath === '' || $outroPath === $path) {
+                continue;
+            }
+
+            if ($currentPath === $outroPath || str_starts_with($currentPath, $outroPath . '/')) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
