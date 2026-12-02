@@ -1,0 +1,648 @@
+/* Tarefas do negócio (TASK-13), alinhadas ao frame 03/03l do Figma. */
+
+.deal-tasks {
+    display: grid;
+    gap: 10px;
+}
+
+.deal-tasks__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.deal-tasks__heading {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+}
+
+.deal-tasks__title {
+    margin: 0;
+    color: var(--bb-heading);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.deal-tasks__count {
+    margin: 0;
+    color: var(--bb-muted);
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.deal-tasks__tools {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 6px;
+}
+
+.deal-tasks__tool {
+    height: 26px;
+    border: 1px solid var(--bb-border);
+    border-radius: 8px;
+    background: #fff;
+    padding: 0 12px;
+    color: var(--bb-heading);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.deal-tasks__tool:hover {
+    background: var(--bb-bg);
+}
+
+.deal-tasks__tool:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.deal-tasks__progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 18px;
+}
+
+.deal-tasks__percent {
+    flex: 0 0 auto;
+    min-width: 26px;
+    color: var(--bb-muted);
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1;
+}
+
+.deal-tasks__track {
+    flex: 1 1 auto;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--bb-border);
+    overflow: hidden;
+}
+
+.deal-tasks__fill {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--bb-primary);
+    transition: width .2s ease;
+}
+
+.deal-tasks__empty {
+    margin: 0;
+    border: 1px dashed var(--bb-border);
+    border-radius: 8px;
+    background: var(--bb-bg);
+    padding: 12px;
+    color: var(--bb-muted);
+    font-size: 11.5px;
+    line-height: 1.45;
+    text-align: center;
+}
+
+.deal-tasks__list {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.deal-task {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    padding: 3px 0;
+}
+
+.deal-task[hidden],
+.deal-task.is-hidden-for-edit {
+    display: none;
+}
+
+.deal-task.is-selected {
+    border-radius: 6px;
+    background: rgba(78, 85, 185, .07);
+}
+
+.deal-task__form {
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.deal-task__check,
+.deal-task__editor-check {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 16px;
+    height: 24px;
+}
+
+.deal-task__check {
+    cursor: pointer;
+}
+
+.deal-task__check--static {
+    cursor: default;
+}
+
+.deal-task__check input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.deal-task__check-box {
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--bb-border);
+    border-radius: 4px;
+    background: #fff;
+    transition: border-color .15s ease, background .15s ease;
+}
+
+.deal-task__check input:checked + .deal-task__check-box,
+.deal-task__check-box.is-checked {
+    border-color: var(--bb-primary);
+    background: var(--bb-primary);
+}
+
+.deal-task__check input:checked + .deal-task__check-box::after,
+.deal-task__check-box.is-checked::after {
+    content: "";
+    width: 4px;
+    height: 8px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg) translate(-1px, -1px);
+}
+
+.deal-task__check input:focus-visible + .deal-task__check-box {
+    outline: 2px solid var(--bb-primary);
+    outline-offset: 2px;
+}
+
+.deal-task__noscript {
+    margin-top: 2px;
+    border: 0;
+    background: none;
+    padding: 0;
+    color: var(--bb-primary);
+    font: inherit;
+    font-size: 10px;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.deal-task__main {
+    display: grid;
+    flex: 1 1 auto;
+    gap: 1px;
+    min-width: 0;
+    padding-top: 1px;
+}
+
+.deal-task__title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.deal-task__title {
+    display: block;
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    background: none;
+    padding: 0;
+    color: #07113E;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.45;
+    text-align: left;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.deal-task__title[data-task-edit] {
+    cursor: pointer;
+}
+
+.deal-task__title[data-task-edit]:hover {
+    color: var(--bb-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.deal-task--done .deal-task__title {
+    color: var(--bb-muted);
+    text-decoration: line-through;
+}
+
+.deal-task--cancelled .deal-task__title {
+    color: var(--bb-muted);
+    text-decoration: line-through;
+}
+
+.deal-task__pill {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    border-radius: 999px;
+    padding: 1px 7px;
+    font-size: 9.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.deal-task__pill--late {
+    background: #EFE5FB;
+    color: var(--bb-purple);
+}
+
+.deal-task--done .deal-task__pill--late {
+    display: none;
+}
+
+.deal-task__pill--cancelled {
+    background: #F1F2F7;
+    color: var(--bb-muted);
+}
+
+.deal-task__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 10px;
+    color: var(--bb-muted);
+    font-size: 10px;
+    line-height: 1.35;
+}
+
+.deal-task__owner {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+.deal-task__avatar {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--bb-sky);
+    color: var(--bb-heading);
+    font-size: 8px;
+    font-weight: 700;
+}
+
+.deal-task__due {
+    white-space: nowrap;
+}
+
+.deal-tasks.is-hiding-done .deal-task--done {
+    display: none;
+}
+
+/* Editor inline (frame 03l) ------------------------------------------------ */
+
+.deal-task--editor {
+    align-items: flex-start;
+}
+
+.deal-task__editor {
+    display: grid;
+    flex: 1 1 auto;
+    gap: 6px;
+    min-width: 0;
+    border-radius: 8px;
+    background: var(--bb-bg);
+    padding: 8px;
+}
+
+.deal-task__editor-title {
+    width: 100%;
+    border: 1px solid var(--bb-border);
+    border-radius: 8px;
+    background: #fff;
+    padding: 7px 8px;
+    color: #07113E;
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.deal-task__editor-title {
+    min-height: 54px;
+}
+
+.deal-task__editor-title:focus,
+.deal-task__editor-select:focus,
+.deal-task__editor-date:focus {
+    border-color: var(--bb-primary);
+    box-shadow: 0 0 0 3px rgba(78, 85, 185, .14);
+    outline: none;
+}
+
+.deal-task__editor-actions {
+    display: flex;
+    gap: 5px;
+}
+
+.deal-task__editor-action {
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    border: 1px solid var(--bb-border);
+    border-radius: 8px;
+    background: #fff;
+    padding: 0 12px;
+    color: var(--bb-heading);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.deal-task__editor-action:hover {
+    background: var(--bb-bg);
+}
+
+.deal-task__editor-action--primary {
+    border-color: var(--bb-primary);
+    background: var(--bb-primary);
+    color: #fff;
+}
+
+.deal-task__editor-action--primary:hover {
+    background: var(--bb-primary-hover);
+}
+
+.deal-task__editor-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.deal-task__editor-select,
+.deal-task__editor-date {
+    height: 26px;
+    border: 1px solid var(--bb-border);
+    border-radius: 8px;
+    background: #fff;
+    padding: 0 8px;
+    color: var(--bb-muted);
+    font: inherit;
+    font-size: 11px;
+    line-height: 1;
+}
+
+.deal-task__editor-select {
+    max-width: 110px;
+}
+
+.deal-task__editor-date {
+    min-width: 132px;
+}
+
+.deal-task__editor-remove {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    margin-left: auto;
+    border: 0;
+    background: none;
+    padding: 0;
+    color: var(--bb-primary);
+    font: inherit;
+    font-size: 16px;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.deal-task__editor-remove[hidden] {
+    display: none;
+}
+
+.deal-task__editor-title[aria-invalid="true"],
+.deal-task__editor-select[aria-invalid="true"],
+.deal-task__editor-date[aria-invalid="true"] {
+    border-color: var(--bb-danger);
+    background: #FFF9F8;
+}
+
+.deal-task__editor-feedback {
+    padding: 7px 9px;
+    border-radius: 6px;
+    background: #FFF1F0;
+    color: var(--bb-danger);
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.deal-task__editor-feedback[hidden] {
+    display: none;
+}
+
+.deal-tasks__add {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    border: 1px solid var(--bb-border);
+    border-radius: 8px;
+    background: #fff;
+    padding: 0 12px;
+    color: var(--bb-heading);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.deal-tasks__add:hover {
+    background: var(--bb-bg);
+    color: var(--bb-heading);
+}
+
+/* Confirmação de exclusão -------------------------------------------------- */
+
+.deal-task-confirm {
+    width: min(100%, 420px);
+    max-height: 90vh;
+    border: 1px solid var(--bb-border);
+    border-radius: var(--bb-radius-lg);
+    background: var(--bb-surface);
+    padding: 0;
+    color: var(--bb-navy);
+    box-shadow: var(--bb-shadow-lg);
+}
+
+.deal-task-confirm::backdrop {
+    background: rgba(7, 17, 62, .55);
+}
+
+.deal-task-confirm__form {
+    display: flex;
+    flex-direction: column;
+}
+
+.deal-task-confirm__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px 10px;
+}
+
+.deal-task-confirm__title {
+    margin: 0;
+    color: var(--bb-heading);
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.deal-task-confirm__close {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--bb-muted);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.deal-task-confirm__close:hover {
+    background: var(--bb-bg);
+    color: var(--bb-heading);
+}
+
+.deal-task-confirm__body {
+    display: grid;
+    gap: 8px;
+    padding: 4px 20px 16px;
+    color: var(--bb-navy);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.deal-task-confirm__body p {
+    margin: 0;
+}
+
+.deal-task-confirm__note {
+    color: var(--bb-muted);
+    font-size: 12px;
+}
+
+.deal-task-confirm__feedback {
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: #FFF1F0;
+    color: var(--bb-danger);
+    font-size: 12px;
+}
+
+.deal-task-confirm__feedback[hidden] {
+    display: none;
+}
+
+.deal-task-confirm__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    border-top: 1px solid var(--bb-border);
+    padding: 14px 20px 18px;
+}
+
+.deal-task-confirm__action {
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    border: 1px solid var(--bb-border);
+    border-radius: 8px;
+    background: #fff;
+    padding: 0 14px;
+    color: var(--bb-heading);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.deal-task-confirm__action:hover {
+    background: var(--bb-bg);
+}
+
+.deal-task-confirm__action--danger {
+    border-color: var(--bb-danger);
+    background: var(--bb-danger);
+    color: #fff;
+}
+
+.deal-task-confirm__action--danger:hover {
+    background: #A93226;
+}
+
+.deal-task-confirm__action:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 560px) {
+    .deal-tasks__head,
+    .deal-tasks__heading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .deal-tasks__tools {
+        width: 100%;
+    }
+
+    .deal-tasks__tool {
+        flex: 1 1 0;
+    }
+
+    .deal-task__editor-select,
+    .deal-task__editor-date {
+        flex: 1 1 120px;
+        max-width: none;
+    }
+}
