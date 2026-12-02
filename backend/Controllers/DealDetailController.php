@@ -149,6 +149,14 @@ final class DealDetailController
             'documentos' => $tabBase . '/documentos',
         ];
 
+        $propostaDestaque = $this->intQuery($request, 'proposta');
+
+        if ($propostaDestaque > 0) {
+            $query = '?proposta=' . $propostaDestaque;
+            $asyncUrls['proposta'] .= $query;
+            $asyncFallbacks['proposta'] .= $query;
+        }
+
         View::render('app.negocio-detalhe', [
             'pageTitle' => $negocio->titulo . ' — Detalhe do negócio — Blue Box',
             'bodyClass' => 'app-body--deal-detail' . ($modal ? ' app-body--deal-modal' : ''),
@@ -244,6 +252,17 @@ final class DealDetailController
         }
 
         return 1;
+    }
+
+    private function intQuery(Request $request, string $key): int
+    {
+        $valor = $request->query($key);
+
+        return is_string($valor) && filter_var($valor, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1],
+        ]) !== false
+            ? (int) $valor
+            : 0;
     }
 
     private function boolQuery(Request $request, string $key): bool

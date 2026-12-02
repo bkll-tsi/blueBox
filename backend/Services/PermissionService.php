@@ -10,9 +10,10 @@ use App\Support\Auth;
 /**
  * Matriz única de permissões efetivas por papel.
  *
- * O administrador sempre pode tudo. O colaborador recebe as ações operacionais
- * padrão do funil (criar e mover) e depende das flags concedidas pelo
- * administrador para editar, excluir e fechar negócios.
+ * As flags de equipe são capacidades globais do colaborador: editar alcança
+ * qualquer recurso de negócio que participe da edição (inclusive a proposta),
+ * excluir alcança as ações de exclusão do negócio e fechar alcança o desfecho.
+ * A tela apenas reflete a capacidade; a autorização é sempre refeita no servidor.
  */
 final class PermissionService
 {
@@ -40,6 +41,7 @@ final class PermissionService
             'negocio.editar' => $usuario->podeEditarNegocio,
             'negocio.excluir' => $usuario->podeExcluirNegocio,
             'negocio.fechar' => $usuario->podeFecharNegocio,
+            'proposta.gerenciar' => $usuario->podeEditarNegocio,
             default => false,
         };
     }
