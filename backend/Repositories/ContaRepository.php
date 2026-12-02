@@ -7,6 +7,7 @@ namespace App\Repositories;
 use App\Core\Database;
 use App\Models\Conta;
 use App\Models\Enums\StatusConta;
+use App\Models\PorteHistorico;
 use PDO;
 
 /**
@@ -24,7 +25,9 @@ final class ContaRepository
     public function find(int $id): ?Conta
     {
         $stmt = $this->pdo->prepare(
-            'SELECT id, nome_empresa, status_conta, trial_fim, plano_codigo
+            'SELECT id, nome_empresa, cnpj, segmento, porte, ramo_atividade, cidade, uf,
+                    status_conta, plano_codigo, trial_inicio, trial_fim, ativo_desde,
+                    exclusao_solicitada_em
              FROM contas
              WHERE id = :id AND excluido_em IS NULL
              LIMIT 1'
@@ -37,7 +40,9 @@ final class ContaRepository
     public function findForUpdate(int $id): ?Conta
     {
         $stmt = $this->pdo->prepare(
-            'SELECT id, nome_empresa, status_conta, trial_fim, plano_codigo
+            'SELECT id, nome_empresa, cnpj, segmento, porte, ramo_atividade, cidade, uf,
+                    status_conta, plano_codigo, trial_inicio, trial_fim, ativo_desde,
+                    exclusao_solicitada_em
              FROM contas
              WHERE id = :id AND excluido_em IS NULL
              LIMIT 1 FOR UPDATE'
@@ -76,6 +81,56 @@ final class ContaRepository
         return (int) $this->pdo->lastInsertId();
     }
 
+    /**
+     * Atualiza somente os dados cadastrais editáveis pelo administrador.
+     */
+    public function updateDados(
+        int $id,
+        string $nomeEmpresa,
+        string $cnpj,
+        string $segmento,
+        string $cidade,
+        string $uf
+    ): void {
+        $stmt = $this->pdo->prepare(
+            'UPDATE contas
+             SET nome_empresa = :nome_empresa,
+                 cnpj = :cnpj,
+                 segmento = :segmento,
+                 cidade = :cidade,
+                 uf = :uf,
+                 atualizado_em = NOW()
+             WHERE id = :id AND excluido_em IS NULL'
+        );
+        $stmt->execute([
+            'nome_empresa' => $nomeEmpresa,
+            'cnpj' => $cnpj,
+            'segmento' => $segmento,
+            'cidade' => $cidade,
+            'uf' => $uf,
+            'id' => $id,
+        ]);
+    }
+
+    /**
+     * Atualiza porte e o plano derivado. O plano é nulo enquanto a conta está no trial.
+     */
+    public function updatePorte(int $id, string $porte, ?string $planoCodigo): void
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE contas
+             SET porte = :porte,
+                 plano_codigo = :plano_codigo,
+                 atualizado_em = NOW()
+             WHERE id = :id AND excluido_em IS NULL'
+        );
+        $stmt->execute([
+            'porte' => $porte,
+            'plano_codigo' => $planoCodigo,
+            'id' => $id,
+        ]);
+    }
+
     public function iniciarTrial(int $id, int $dias): void
     {
         $dias = max(1, $dias);
@@ -91,12 +146,83 @@ final class ContaRepository
         $stmt->execute(['status' => StatusConta::Trial->value, 'id' => $id]);
     }
 
-    public function cnpjExists(string $cnpj): bool
+    public function cnpjExists(string $cnpj, ?int $ignoreId = null): bool
     {
-        $stmt = $this->pdo->prepare('SELECT 1 FROM contas WHERE cnpj = :cnpj LIMIT 1');
-        $stmt->execute(['cnpj' => $cnpj]);
+        $sql = 'SELECT 1 FROM contas WHERE cnpj = :cnpj';
+        $params = ['cnpj' => $cnpj];
+
+        if ($ignoreId !== null) {
+            $sql .= ' AND id <> :ignore_id';
+            $params['ignore_id'] = $ignoreId;
+        }
+
+        $stmt = $this->pdo->prepare($sql . ' LIMIT 1');
+        $stmt->execute($params);
 
         return $stmt->fetchColumn() !== false;
+    }
+
+    /**
+     * Insere o histórico no mesmo commit da alteração da conta.
+     */
+    public function registrarPorteHistorico(
+        int $contaId,
+        string $porteAnterior,
+        string $porteNovo,
+        string $ramoAnterior,
+        string $ramoNovo,
+        int $usuariosAtivos,
+        int $convitesPendentes,
+        string $dadosRevalidadosEm,
+        ?int $alteradoPor
+    ): void {
+        $stmt = $this->pdo->prepare(
+            'INSERT INTO porte_historico
+                (conta_id, porte_anterior, porte_novo, ramo_anterior, ramo_novo,
+                 usuarios_ativos, convites_pendentes, dados_revalidados_em, alterado_por)
+             VALUES
+                (:conta_id, :porte_anterior, :porte_novo, :ramo_anterior, :ramo_novo,
+                 :usuarios_ativos, :convites_pendentes, :dados_revalidados_em, :alterado_por)'
+        );
+        $stmt->execute([
+            'conta_id' => $contaId,
+            'porte_anterior' => $porteAnterior,
+            'porte_novo' => $porteNovo,
+            'ramo_anterior' => $ramoAnterior,
+            'ramo_novo' => $ramoNovo,
+            'usuarios_ativos' => $usuariosAtivos,
+            'convites_pendentes' => $convitesPendentes,
+            'dados_revalidados_em' => $dadosRevalidadosEm,
+            'alterado_por' => $alteradoPor,
+        ]);
+    }
+
+    /**
+     * @return array<int, PorteHistorico>
+     */
+    public function historicoRecente(int $contaId, int $limite = 10): array
+    {
+        $limite = max(1, min(50, $limite));
+
+        $stmt = $this->pdo->prepare(
+            'SELECT h.id, h.conta_id, h.porte_anterior, h.porte_novo, h.ramo_anterior,
+                    h.ramo_novo, h.usuarios_ativos, h.convites_pendentes,
+                    h.dados_revalidados_em, h.alterado_por,
+                    CONCAT_WS(" ", u.nome, u.sobrenome) AS alterado_por_nome
+             FROM porte_historico h
+             LEFT JOIN usuarios u ON u.id = h.alterado_por
+             WHERE h.conta_id = :conta_id
+             ORDER BY h.dados_revalidados_em DESC, h.id DESC
+             LIMIT ' . $limite
+        );
+        $stmt->execute(['conta_id' => $contaId]);
+
+        $historico = [];
+        while (($row = $stmt->fetch(PDO::FETCH_ASSOC)) !== false) {
+            $historico[] = PorteHistorico::fromRow($row);
+        }
+
+        return $historico;
     }
 
     private function hydrate(mixed $row): ?Conta

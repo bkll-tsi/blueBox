@@ -1,0 +1,359 @@
+/* Dados da conta — TASK-07 ------------------------------------------------ */
+
+.account-page {
+    display: grid;
+    gap: 20px;
+}
+
+.account-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: start;
+    gap: 16px;
+}
+
+.account-side,
+.account-main {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+}
+
+.account-side {
+    position: sticky;
+    top: 16px;
+}
+
+.account-form {
+    display: grid;
+    gap: 14px;
+}
+
+.account-form__actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 2px;
+}
+
+.account-badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    line-height: 1.6;
+    white-space: nowrap;
+}
+
+.account-badge--trial {
+    background: #EEF4FF;
+    color: var(--bb-info);
+}
+
+.account-badge--active {
+    background: #EAF8F2;
+    color: var(--bb-success);
+}
+
+.account-badge--blocked {
+    background: #F3EAFB;
+    color: var(--bb-purple);
+}
+
+.account-badge--deleted {
+    background: var(--bb-bg);
+    color: var(--bb-muted);
+}
+
+.account-facts {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+}
+
+.account-facts--inline {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-bottom: 12px;
+}
+
+.account-fact {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.account-fact dt {
+    color: var(--bb-muted);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+
+.account-fact dd {
+    margin: 0;
+    color: var(--bb-heading);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.account-fact dd small {
+    display: block;
+    color: var(--bb-muted);
+    font-size: 11.5px;
+    font-weight: 400;
+}
+
+.account-plan {
+    display: grid;
+    gap: 12px;
+}
+
+.account-plan .page-eyebrow,
+.account-plan .section-title {
+    margin: 0;
+}
+
+.account-plan__cta {
+    margin-top: 2px;
+}
+
+.account-notice {
+    margin: 0;
+    border-left: 3px solid var(--bb-warning);
+    border-radius: 6px;
+    background: #FFF9EC;
+    color: var(--bb-heading);
+    font-size: 12.5px;
+    line-height: 1.5;
+    padding: 10px 12px;
+}
+
+.account-porte__open {
+    justify-self: start;
+}
+
+.account-history__wrap {
+    border: 1px solid var(--bb-border);
+    border-radius: var(--bb-radius-lg);
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.account-history__wrap:focus-visible {
+    outline: 2px solid var(--bb-primary);
+    outline-offset: 2px;
+}
+
+.account-history__table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+}
+
+.account-history__table th,
+.account-history__table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--bb-border);
+    text-align: left;
+    vertical-align: middle;
+    font-size: 12px;
+}
+
+.account-history__table thead th {
+    background: #FBFBFE;
+    color: var(--bb-muted);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.account-history__table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.account-history__change {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--bb-heading);
+    white-space: nowrap;
+}
+
+.account-history__change span {
+    color: var(--bb-muted);
+}
+
+/* Modal de porte ----------------------------------------------------------- */
+
+.account-dialog {
+    width: min(100% - 32px, 640px);
+    border: 0;
+    border-radius: var(--bb-radius-lg);
+    background: var(--bb-surface);
+    box-shadow: var(--bb-shadow-lg);
+    padding: 0;
+}
+
+.account-dialog::backdrop {
+    background: rgba(7, 17, 62, .45);
+}
+
+.account-dialog__form {
+    display: grid;
+    gap: 16px;
+    max-height: min(88vh, 780px);
+    margin: 0;
+    padding: 24px;
+    overflow-y: auto;
+}
+
+.account-dialog__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.account-dialog__head .page-eyebrow {
+    margin-bottom: 2px;
+}
+
+.account-dialog__title {
+    margin: 0;
+    color: var(--bb-heading);
+    font-family: Roboto, Poppins, "Segoe UI", system-ui, sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+}
+
+.account-dialog__close {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--bb-border);
+    border-radius: 50%;
+    background: var(--bb-surface);
+    color: var(--bb-muted);
+    font: inherit;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.account-dialog__close:hover {
+    background: var(--bb-bg);
+    color: var(--bb-heading);
+}
+
+.account-dialog__intro {
+    margin: 0;
+    color: var(--bb-muted);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.account-fieldset {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    border: 1px solid var(--bb-border);
+    border-radius: var(--bb-radius);
+    padding: 14px;
+}
+
+.account-fieldset legend {
+    color: var(--bb-navy);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 0 4px;
+}
+
+.account-porte-summary {
+    border: 1px dashed var(--bb-border);
+    border-radius: var(--bb-radius);
+    background: #FBFBFE;
+    padding: 12px 14px;
+}
+
+.account-porte-summary__line {
+    margin: 0;
+    color: var(--bb-heading);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.account-porte-summary__note {
+    margin: 4px 0 0;
+    color: var(--bb-muted);
+    font-size: 11.5px;
+    line-height: 1.45;
+}
+
+.account-porte-summary__warning {
+    margin: 8px 0 0;
+    color: var(--bb-danger);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.account-dialog__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.account-porte-fallback {
+    display: grid;
+    gap: 12px;
+}
+
+.account-porte-fallback .account-form {
+    margin-top: 4px;
+}
+
+@media (max-width: 1023px) {
+    .account-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .account-side {
+        position: static;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+    }
+}
+
+@media (max-width: 767px) {
+    .account-side {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .account-facts--inline {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .account-dialog__form {
+        padding: 18px;
+    }
+
+    .account-dialog__actions {
+        justify-content: stretch;
+    }
+
+    .account-dialog__actions .btn {
+        flex: 1 1 160px;
+    }
+}
