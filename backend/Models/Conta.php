@@ -18,6 +18,15 @@ final readonly class Conta
         public StatusConta $statusConta,
         public ?DateTimeImmutable $trialFim,
         public ?string $planoCodigo,
+        public string $cnpj = '',
+        public string $segmento = '',
+        public string $porte = '',
+        public string $ramoAtividade = '',
+        public string $cidade = '',
+        public string $uf = '',
+        public ?DateTimeImmutable $trialInicio = null,
+        public ?DateTimeImmutable $ativoDesde = null,
+        public ?DateTimeImmutable $exclusaoSolicitadaEm = null,
     ) {}
 
     /**
@@ -33,6 +42,15 @@ final readonly class Conta
             planoCodigo: isset($row['plano_codigo']) && $row['plano_codigo'] !== ''
                 ? (string) $row['plano_codigo']
                 : null,
+            cnpj: (string) ($row['cnpj'] ?? ''),
+            segmento: (string) ($row['segmento'] ?? ''),
+            porte: (string) ($row['porte'] ?? ''),
+            ramoAtividade: (string) ($row['ramo_atividade'] ?? ''),
+            cidade: (string) ($row['cidade'] ?? ''),
+            uf: (string) ($row['uf'] ?? ''),
+            trialInicio: self::date($row['trial_inicio'] ?? null),
+            ativoDesde: self::date($row['ativo_desde'] ?? null),
+            exclusaoSolicitadaEm: self::date($row['exclusao_solicitada_em'] ?? null),
         );
     }
 
