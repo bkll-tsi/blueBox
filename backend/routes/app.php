@@ -20,9 +20,3 @@ $router->get('/painel', static function (): void {
     ], 'auth');
 }, ['session', 'auth', 'trial']);
 
-$router->get('/trial-expirado', static function (): void {
-    View::render('trial-expirado', [
-        'pageTitle' => 'Teste encerrado — Blue Box',
-        'usuario' => Auth::requireUser(),
-    ], 'auth');
-}, ['session', 'auth']);
