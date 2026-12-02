@@ -71,6 +71,31 @@ final class History
     }
 
     /**
+     * Remove o histórico de uma tarefa excluída fisicamente.
+     *
+     * A exclusão acontece na mesma transação do TaskService. Eventos de outros
+     * tipos são preservados.
+     */
+    public static function deleteTask(int $negocioId, int $contaId, int $tarefaId): void
+    {
+        if ($negocioId <= 0 || $contaId <= 0 || $tarefaId <= 0) {
+            return;
+        }
+
+        $stmt = Database::pdo()->prepare(
+            "DELETE FROM negocio_historico
+             WHERE negocio_id = :negocio_id
+               AND conta_id = :conta_id
+               AND tipo = 'tarefa'
+               AND JSON_UNQUOTE(JSON_EXTRACT(dados_json, '$.tarefa_id')) = :tarefa_id"
+        );
+        $stmt->bindValue(':negocio_id', $negocioId, PDO::PARAM_INT);
+        $stmt->bindValue(':conta_id', $contaId, PDO::PARAM_INT);
+        $stmt->bindValue(':tarefa_id', (string) $tarefaId, PDO::PARAM_STR);
+        $stmt->execute();
+    }
+
+    /**
      * Remove recursivamente qualquer chave com semântica financeira.
      *
      * @param array<string|int, mixed> $dados

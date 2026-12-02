@@ -31,6 +31,8 @@ final class PermissionService
             'servico.ler',
             'relatorio.operacional',
             'tarefa.criar',
+            'tarefa.editar',
+            'tarefa.excluir',
             'documento.enviar',
             'documento.baixar',
             'interacao.criar',
