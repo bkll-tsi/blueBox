@@ -133,10 +133,8 @@ $valor = $admin
             </dl>
         </section>
 
-        <section class="deal-tasks-card" aria-labelledby="deal-tasks-title">
-            <h2 class="deal-section__title" id="deal-tasks-title">Tarefas</h2>
-
-            <?php if ($tasksUrl !== null): ?>
+        <?php if ($tasksUrl !== null): ?>
+            <section class="deal-tasks-card">
                 <div
                     class="deal-slot"
                     id="deal-tasks"
@@ -144,11 +142,14 @@ $valor = $admin
                     data-url="<?= e($tasksUrl) ?>"
                     aria-live="polite"
                 ></div>
-            <?php else: ?>
+            </section>
+        <?php else: ?>
+            <section class="deal-tasks-card" aria-labelledby="deal-tasks-title">
+                <h2 class="deal-section__title" id="deal-tasks-title">Tarefas</h2>
                 <div class="deal-slot" id="deal-tasks" data-deal-slot="tasks">
                     <p class="deal-empty">Nenhuma tarefa cadastrada.</p>
                 </div>
-            <?php endif; ?>
-        </section>
+            </section>
+        <?php endif; ?>
     </div>
 </div>
