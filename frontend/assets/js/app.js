@@ -3,6 +3,8 @@ import { initFunnel } from './modules/funnel.js';
 import { initDealTabs } from './modules/deal-tabs.js';
 import { initDealTasks } from './modules/deal-tasks.js';
 import { initUpload } from './modules/upload.js';
+import { initProposalForm } from './modules/proposal.js';
+import { initProposalApproval } from './modules/proposal-approval.js';
 
 /**
  * Bootstrap do app shell autenticado.
@@ -12,6 +14,8 @@ initFunnel();
 initDealTabs();
 initDealTasks();
 initUpload();
+initProposalForm();
+initProposalApproval();
 
 // Fecha o menu do usuário ao clicar fora dele.
 document.addEventListener('click', (event) => {

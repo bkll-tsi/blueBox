@@ -495,8 +495,47 @@ document.addEventListener('popstate', () => {
     document.body.classList.remove('deal-modal-open');
 });
 
+const initDealDeepLink = () => {
+    if (document.querySelector('[data-deal-detail]') !== null) {
+        return;
+    }
+
+    const current = new URL(window.location.href);
+
+    if (!/\/funil\/?$/.test(current.pathname)) {
+        return;
+    }
+
+    const negocio = Number.parseInt(current.searchParams.get('negocio') || '', 10);
+
+    if (!Number.isInteger(negocio) || negocio <= 0) {
+        return;
+    }
+
+    const proposta = Number.parseInt(current.searchParams.get('proposta') || '', 10);
+    const aba = current.searchParams.get('aba') || 'proposta';
+    const destino = new URL(window.location.href);
+    destino.pathname = current.pathname.replace(/\/funil\/?$/, '') + '/funil/negocios/' + String(negocio);
+    destino.search = '';
+    destino.searchParams.set('aba', aba);
+
+    if (Number.isInteger(proposta) && proposta > 0) {
+        destino.searchParams.set('proposta', String(proposta));
+    }
+
+    destino.hash = aba;
+
+    current.searchParams.delete('negocio');
+    current.searchParams.delete('proposta');
+    current.searchParams.delete('aba');
+    window.history.replaceState(window.history.state, '', current.pathname + current.search + current.hash);
+
+    void openDealModal(destino.toString(), null);
+};
+
 export function initDealTabs() {
     initModalLink();
+    initDealDeepLink();
 
     const root = document.querySelector('[data-deal-detail]');
 
