@@ -232,6 +232,39 @@ final class UsuarioRepository
         return $stmt->fetchColumn() !== false;
     }
 
+    /**
+     * Administradores ativos da conta, usados nas notificações de aprovação.
+     *
+     * @return array<int, Usuario>
+     */
+    public function adminsAtivos(int $contaId): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT ' . $this->columns() . '
+             FROM usuarios u
+             JOIN contas c ON c.id = u.conta_id
+             WHERE u.conta_id = :conta_id
+               AND u.papel = :papel
+               AND u.status = :status
+               AND u.excluido_em IS NULL
+               AND c.excluido_em IS NULL
+             ORDER BY u.nome ASC, u.sobrenome ASC'
+        );
+        $stmt->bindValue(':conta_id', $contaId, PDO::PARAM_INT);
+        $stmt->bindValue(':papel', Papel::Administrador->value, PDO::PARAM_STR);
+        $stmt->bindValue(':status', StatusUsuario::Ativo->value, PDO::PARAM_STR);
+        $stmt->execute();
+
+        $usuarios = [];
+        while (($row = $stmt->fetch(PDO::FETCH_ASSOC)) !== false) {
+            if (is_array($row)) {
+                $usuarios[] = Usuario::fromRow($row);
+            }
+        }
+
+        return $usuarios;
+    }
+
     private function columns(): string
     {
         return 'u.id, u.conta_id, u.nome, u.sobrenome, u.email, u.whatsapp, u.senha_hash,
