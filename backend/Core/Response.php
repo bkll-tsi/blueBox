@@ -42,8 +42,20 @@ final class Response
             self::html('<h1>Arquivo não encontrado.</h1>', 404);
         }
 
+        $nome = basename(str_replace('\\', '/', $name));
+        $ascii = preg_replace('/[^\x20-\x7E]/', '_', $nome) ?? 'arquivo';
+        $ascii = str_replace(['"', '\\', "\r", "\n"], '_', $ascii);
+        $mime = preg_match('#^[a-z0-9.+-]+/[a-z0-9.+-]+$#i', $mime) === 1
+            ? $mime
+            : 'application/octet-stream';
+
         header('Content-Type: ' . $mime);
-        header('Content-Disposition: attachment; filename="' . rawurlencode($name) . '"');
+        header(
+            'Content-Disposition: attachment; filename="' . $ascii . '"; '
+            . "filename*=UTF-8''" . rawurlencode($nome)
+        );
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, no-store, max-age=0');
         header('Content-Length: ' . (string) filesize($path));
         readfile($path);
         exit;
