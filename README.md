@@ -232,6 +232,7 @@ O limite de colaboradores é definido pelo **porte empresarial** informado no ca
 | Limite por porte aplicado só na interface e não no servidor | Alto | Validar o limite no back-end e cobrir com testes os cenários MEI, ME e EPP |
 | Consulta automática de CNPJ depender de serviço externo | Médio | Validar formato/dígitos localmente e tratar a consulta à Receita como evolução |
 | Mudança de porte da empresa não prevista | Médio | Definir se o porte pode ser alterado e como o novo limite se aplica, sem remover colaboradores automaticamente |
+| Upload de documentos sem antivírus (risco aceito no escopo da TASK-14) | Médio | Validar extensão e MIME real, usar nome aleatório, armazenar fora do docroot e servir somente por rota autenticada |
 
 ## 📦 Entregáveis
 

@@ -62,6 +62,7 @@ final class RateLimit
             'login:ip' => [20, 900],
             // Proteção por IP; o limite de 5/h por e-mail+IP é aplicado no service.
             'recuperacao' => [20, 3600],
+            'upload' => [30, 3600],
             default => [120, 60],
         };
     }
