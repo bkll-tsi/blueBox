@@ -146,6 +146,84 @@ final class ContaRepository
         $stmt->execute(['status' => StatusConta::Trial->value, 'id' => $id]);
     }
 
+    /**
+     * Contas em trial cujo prazo já venceu. A transição e a auditoria são
+     * responsabilidade do service.
+     *
+     * @return array<int, Conta>
+     */
+    public function findTrialVencidos(): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT id, nome_empresa, cnpj, segmento, porte, ramo_atividade, cidade, uf,
+                    status_conta, plano_codigo, trial_inicio, trial_fim, ativo_desde,
+                    exclusao_solicitada_em
+             FROM contas
+             WHERE status_conta = :status
+               AND trial_fim IS NOT NULL
+               AND trial_fim < NOW()
+               AND excluido_em IS NULL
+             ORDER BY trial_fim ASC, id ASC'
+        );
+        $stmt->execute(['status' => StatusConta::Trial->value]);
+
+        $contas = [];
+        while (($row = $stmt->fetch(PDO::FETCH_ASSOC)) !== false) {
+            $contas[] = Conta::fromRow($row, (int) $row['id']);
+        }
+
+        return $contas;
+    }
+
+    /**
+     * Bloqueia uma conta apenas se ela ainda estiver em trial vencido.
+     */
+    public function bloquearTrialVencido(int $id): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE contas
+             SET status_conta = :novo_status, atualizado_em = NOW()
+             WHERE id = :id
+               AND status_conta = :status_atual
+               AND trial_fim IS NOT NULL
+               AND trial_fim < NOW()
+               AND excluido_em IS NULL'
+        );
+        $stmt->execute([
+            'novo_status' => StatusConta::Bloqueado->value,
+            'id' => $id,
+            'status_atual' => StatusConta::Trial->value,
+        ]);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    /**
+     * Ativa o plano contratado manualmente. Contas excluídas nunca são
+     * reativadas por esta rotina.
+     */
+    public function ativarPlano(int $id, string $planoCodigo): void
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE contas
+             SET status_conta = :status,
+                 plano_codigo = :plano_codigo,
+                 ativo_desde = NOW(),
+                 atualizado_em = NOW()
+             WHERE id = :id
+               AND status_conta IN (:status_trial, :status_bloqueado, :status_ativo)
+               AND excluido_em IS NULL'
+        );
+        $stmt->execute([
+            'status' => StatusConta::Ativo->value,
+            'plano_codigo' => $planoCodigo,
+            'id' => $id,
+            'status_trial' => StatusConta::Trial->value,
+            'status_bloqueado' => StatusConta::Bloqueado->value,
+            'status_ativo' => StatusConta::Ativo->value,
+        ]);
+    }
+
     public function cnpjExists(string $cnpj, ?int $ignoreId = null): bool
     {
         $sql = 'SELECT 1 FROM contas WHERE cnpj = :cnpj';
