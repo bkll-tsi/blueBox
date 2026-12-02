@@ -275,17 +275,26 @@ $tonsEtapa = [
 
     <?php if ($totalCards === 0): ?>
         <div class="funnel-empty-global">
-            <?php
-            $title = $temFiltros ? 'Nenhum negócio com esses filtros' : 'Nenhum negócio no funil';
-            $description = $temFiltros
-                ? 'Ajuste ou limpe os filtros para ver outras oportunidades.'
-                : 'Crie o primeiro negócio para acompanhar as oportunidades por etapa.';
-            $icon = 'funnel';
-            $ctaLabel = $podeCriar ? 'Criar negócio' : null;
-            $ctaUrl = $podeCriar ? '/funil?novo=1' : null;
-            $ctaHint = null;
-            require BASE_PATH . '/frontend/components/ui/empty-state.php';
-            ?>
+            <div class="empty-state">
+                <span class="empty-state__icon">
+                    <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="M3 4h18l-7 8v7l-4 2v-9L3 4z"/>
+                    </svg>
+                </span>
+                <h3 class="empty-state__title">
+                    <?= e($temFiltros ? 'Nenhum negócio com esses filtros' : 'Nenhum negócio no funil') ?>
+                </h3>
+                <p class="empty-state__text">
+                    <?= e($temFiltros
+                        ? 'Ajuste ou limpe os filtros para ver outras oportunidades.'
+                        : 'Crie o primeiro negócio para acompanhar as oportunidades por etapa.') ?>
+                </p>
+                <?php if ($podeCriar): ?>
+                    <a class="btn btn--ghost empty-state__cta" href="<?= e(url('/funil?novo=1')) ?>" data-new-deal>
+                        Criar negócio
+                    </a>
+                <?php endif; ?>
+            </div>
         </div>
     <?php endif; ?>
 
