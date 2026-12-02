@@ -107,6 +107,7 @@ $tonsEtapa = [
 ?>
 <link rel="stylesheet" href="<?= e(asset('css/clients.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/funnel.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/deal-detail.css')) ?>">
 
 <div
     class="funnel-page"
@@ -350,6 +351,7 @@ $tonsEtapa = [
                             data-id="<?= e((string) $cardId) ?>"
                             data-etapa="<?= e((string) $card['etapa']) ?>"
                             data-previsao="<?= e((string) ($card['previsao_fechamento'] ?? '')) ?>"
+                            data-deal-open-url="<?= e(url('/funil/negocios/' . $cardId . '?modal=1')) ?>"
                             <?= $admin ? 'data-valor="' . e((string) ($card['valor_centavos'] ?? '')) . '"' : '' ?>
                             data-deal="<?= e($cardJson) ?>"
                             draggable="true"
@@ -375,7 +377,11 @@ $tonsEtapa = [
                                         >&#8942;</summary>
 
                                         <div class="deal-card__menu-panel">
-                                            <a class="deal-card__menu-item" href="<?= e(url('/funil/negocios/' . $cardId)) ?>">Abrir</a>
+                                            <a
+                                                class="deal-card__menu-item"
+                                                href="<?= e(url('/funil/negocios/' . $cardId . '?modal=1')) ?>"
+                                                data-deal-detail-open
+                                            >Abrir</a>
 
                                             <?php if ($podeEditar): ?>
                                                 <a
