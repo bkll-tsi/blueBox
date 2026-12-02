@@ -1,11 +1,13 @@
 import { initSidebar } from './modules/sidebar.js';
 import { initFunnel } from './modules/funnel.js';
+import { initDealTabs } from './modules/deal-tabs.js';
 
 /**
  * Bootstrap do app shell autenticado.
  */
 initSidebar();
 initFunnel();
+initDealTabs();
 
 // Fecha o menu do usuário ao clicar fora dele.
 document.addEventListener('click', (event) => {
