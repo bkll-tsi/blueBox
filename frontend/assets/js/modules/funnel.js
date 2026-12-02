@@ -1,534 +1,945 @@
 /**
- * Funil de vendas — interações de pipeline no estilo Trello.
+ * Funil de vendas — DnD, filtros por fetch e diálogos.
  *
- * Tudo acontece apenas no navegador: criar/mover/excluir colunas, criar cards e
- * mover cards entre colunas. A persistência será conectada na etapa de backend.
+ * Mantém a estrutura visual original do quadro (`funnel-*`/`deal-card`) e
+ * conecta os cards aos endpoints reais. O JavaScript apenas complementa a
+ * tela: DnD, atualização otimista, filtros sem reload e diálogos. Sem JS, os
+ * formulários e links continuam funcionando.
  */
 
-const numberFormat = new Intl.NumberFormat('pt-BR', {
+const brl = new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency: 'BRL',
-    maximumFractionDigits: 0,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
 });
 
-const brl = (value) => numberFormat.format(Number(value) || 0);
+const openDialog = (dialog, trigger = null) => {
+    if (dialog === null || dialog === undefined || dialog.open) {
+        return;
+    }
 
-const trashSvg = `
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-        <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>
-    </svg>`;
+    if (trigger !== null && trigger !== undefined) {
+        dialog.__returnFocus = trigger;
+    }
+
+    if (typeof dialog.showModal === 'function') {
+        dialog.showModal();
+    } else {
+        dialog.setAttribute('open', '');
+    }
+};
+
+const closeDialog = (dialog) => {
+    if (dialog === null || dialog === undefined) {
+        return;
+    }
+
+    if (typeof dialog.close === 'function' && dialog.open) {
+        dialog.close();
+        return;
+    }
+
+    dialog.removeAttribute('open');
+    const trigger = dialog.__returnFocus;
+
+    if (trigger !== null && trigger !== undefined && document.contains(trigger) && typeof trigger.focus === 'function') {
+        trigger.focus();
+    }
+};
+
+const focusFirst = (dialog) => {
+    if (dialog === null || dialog === undefined) {
+        return;
+    }
+
+    const target = dialog.querySelector('[aria-invalid="true"]')
+        ?? dialog.querySelector('input:not([type="hidden"]), select, textarea')
+        ?? dialog.querySelector('button');
+
+    if (target !== null && typeof target.focus === 'function') {
+        target.focus();
+    }
+};
+
+const clearErrors = (form) => {
+    if (form === null || form === undefined) {
+        return;
+    }
+
+    form.querySelectorAll('.field--error').forEach((field) => field.classList.remove('field--error'));
+    form.querySelectorAll('[aria-invalid="true"]').forEach((field) => {
+        field.removeAttribute('aria-invalid');
+        field.removeAttribute('aria-describedby');
+    });
+    form.querySelectorAll('.field__error').forEach((error) => error.remove());
+    form.querySelectorAll('.alert[role="alert"]').forEach((alert) => alert.remove());
+};
+
+const startOfToday = () => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    return today;
+};
+
+const addDays = (date, days) => {
+    const next = new Date(date);
+    next.setDate(next.getDate() + days);
+
+    return next;
+};
+
+const parseDeal = (card) => {
+    if (card === null || card === undefined) {
+        return {};
+    }
+
+    try {
+        return JSON.parse(card.getAttribute('data-deal') || '{}');
+    } catch (error) {
+        return {};
+    }
+};
 
 export function initFunnel() {
     const root = document.querySelector('[data-funnel]');
-    if (root === null) {
+
+    if (root === null || root.dataset.funnelReady === '1') {
         return;
     }
 
-    const board = root.querySelector('[data-board]');
-    if (board === null) {
-        return;
-    }
+    root.dataset.funnelReady = '1';
+
+    const admin = root.getAttribute('data-admin') === '1';
+    const dealBase = (root.getAttribute('data-deal-base') || '/funil/negocios').replace(/\/$/, '');
+    let csrf = root.getAttribute('data-csrf') || '';
+
+    const dealDialog = root.querySelector('[data-deal-dialog]');
+    const dealForm = dealDialog !== null ? dealDialog.querySelector('[data-deal-form]') : null;
+    const dealTitle = dealDialog !== null ? dealDialog.querySelector('[data-deal-dialog-title]') : null;
+    const dealSubmit = dealForm !== null ? dealForm.querySelector('[type="submit"]') : null;
+
+    const deleteDialog = root.querySelector('[data-delete-dialog]');
+    const deleteForm = deleteDialog !== null ? deleteDialog.querySelector('[data-delete-form]') : null;
+    const deleteName = deleteDialog !== null ? deleteDialog.querySelector('[data-delete-name]') : null;
+
+    const filterForm = root.querySelector('[data-funnel-filters]');
+    const live = root.querySelector('[data-live]');
+    const toasts = root.querySelector('[data-toasts]');
+
+    // O componente de estado vazio é compartilhado e não recebe data-*; o CTA
+    // de criação usa o mesmo modal dos demais botões.
+    root.querySelectorAll('.empty-state__cta').forEach((link) => {
+        link.setAttribute('data-new-deal', '');
+    });
 
     let draggedCard = null;
-    let draggedColumn = null;
-    let cardDrop = null; // { column, ref }
-    let columnDrop = null; // { target, after }
-    let suppressTitleClick = false;
+    let dragOrigin = null;
+    let dragOverColumn = null;
+    let dropReference = null;
+    let interactivePress = false;
 
-    const columns = () => [...board.querySelectorAll('[data-column]')];
+    const announce = (message) => {
+        if (live === null) {
+            return;
+        }
 
-    const clearDropMarks = () => {
-        board.querySelectorAll('.is-drop-before, .is-drop-after, .is-drop-target').forEach((element) => {
-            element.classList.remove('is-drop-before', 'is-drop-after', 'is-drop-target');
+        live.textContent = '';
+        window.setTimeout(() => {
+            live.textContent = message;
+        }, 20);
+    };
+
+    const toast = (message, type = '') => {
+        if (toasts === null) {
+            return;
+        }
+
+        const element = document.createElement('div');
+        element.className = 'funnel-toast' + (type !== '' ? ` funnel-toast--${type}` : '');
+        element.textContent = message;
+        toasts.appendChild(element);
+
+        window.setTimeout(() => {
+            element.remove();
+        }, 4500);
+    };
+
+    const updateCsrf = (payload) => {
+        if (payload === null || typeof payload !== 'object' || typeof payload.csrf !== 'string' || payload.csrf === '') {
+            return;
+        }
+
+        csrf = payload.csrf;
+        root.setAttribute('data-csrf', csrf);
+        root.querySelectorAll('input[name="_csrf"]').forEach((input) => {
+            if (input instanceof HTMLInputElement) {
+                input.value = csrf;
+            }
         });
-        cardDrop = null;
-        columnDrop = null;
     };
 
-    const clearDragState = () => {
-        clearDropMarks();
-        draggedCard?.classList.remove('is-dragging');
-        draggedColumn?.classList.remove('is-column-dragging');
-        draggedCard = null;
-        draggedColumn = null;
+    const cardDaysLabel = (days) => {
+        if (days <= 0) {
+            return 'Hoje na etapa';
+        }
+
+        return days === 1 ? '1 dia na etapa' : `${days} dias na etapa`;
     };
 
-    const updateKpis = () => {
+    const setCardDays = (card, days) => {
+        const label = card.querySelector('[data-card-days]');
+
+        if (label !== null) {
+            label.textContent = cardDaysLabel(days);
+        }
+    };
+
+    const updateCardSnapshot = (card, stage, days) => {
+        const data = parseDeal(card);
+        const column = root.querySelector(`[data-column][data-etapa="${stage}"]`);
+
+        data.etapa = stage;
+        data.dias_etapa = days;
+
+        if (column !== null) {
+            data.etapa_label = column.getAttribute('data-etapa-label') || stage;
+        }
+
+        card.setAttribute('data-deal', JSON.stringify(data));
+    };
+
+    const ensureOption = (select, value, label) => {
+        if (!(select instanceof HTMLSelectElement) || value === null || value === undefined || value === '') {
+            return;
+        }
+
+        const normalized = String(value);
+
+        if ([...select.options].some((option) => option.value === normalized)) {
+            return;
+        }
+
+        const option = document.createElement('option');
+        option.value = normalized;
+        option.textContent = typeof label === 'string' && label !== '' ? label : 'Atual';
+        select.appendChild(option);
+    };
+
+    const updateMoveOptions = (card, currentStage) => {
+        const select = card.querySelector('select[name="etapa"]');
+
+        if (select === null) {
+            return;
+        }
+
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = 'Selecione';
+        select.replaceChildren(placeholder);
+
+        root.querySelectorAll('[data-column]').forEach((column) => {
+            const stage = column.getAttribute('data-etapa') || '';
+
+            if (stage === '' || stage === currentStage) {
+                return;
+            }
+
+            const option = document.createElement('option');
+            option.value = stage;
+            option.textContent = column.getAttribute('data-etapa-label') || stage;
+            select.appendChild(option);
+        });
+    };
+
+    const refreshSummary = () => {
         let open = 0;
-        let value = 0;
-        let weighted = 0;
+        let late = 0;
+        let hot = 0;
+        let valueCents = 0;
 
-        columns().forEach((column) => {
-            const probability = Number(column.dataset.probability || 0);
+        const today = startOfToday();
+        const sevenDays = addDays(today, 7);
+
+        root.querySelectorAll('[data-column]').forEach((column) => {
             const cards = [...column.querySelectorAll('[data-card]')];
-            let columnValue = 0;
+            const count = column.querySelector('[data-column-count]');
+            const total = column.querySelector('[data-column-totals]');
+            const empty = column.querySelector('[data-empty]');
+            let columnCents = 0;
 
             cards.forEach((card) => {
-                const cardValue = Number(card.dataset.value || 0);
-                const pond = Math.round((cardValue * probability) / 100);
-                columnValue += cardValue;
-                weighted += pond;
-                value += cardValue;
-
-                const pondLabel = card.querySelector('[data-card-pond]');
-                if (pondLabel !== null) {
-                    pondLabel.textContent = `pond. ${brl(pond)}`;
+                if (admin) {
+                    const cents = Number.parseInt(card.getAttribute('data-valor') || '0', 10);
+                    columnCents += Number.isFinite(cents) ? cents : 0;
                 }
             });
 
-            open += cards.length;
-
-            const totals = column.querySelector('[data-column-totals]');
-            if (totals !== null) {
-                const columnWeighted = Math.round((columnValue * probability) / 100);
-                totals.textContent = `${brl(columnValue)} · pond. ${brl(columnWeighted)}`;
-            }
-
-            const count = column.querySelector('[data-column-count]');
             if (count !== null) {
                 count.textContent = String(cards.length);
             }
 
-            const remove = column.querySelector('[data-column-delete]');
-            if (remove !== null) {
-                remove.disabled = cards.length > 0;
-                remove.title = cards.length > 0
-                    ? 'Mova ou remova os negócios antes de excluir'
-                    : 'Excluir coluna';
+            if (total !== null) {
+                total.textContent = brl.format(columnCents / 100);
             }
+
+            if (empty !== null) {
+                empty.hidden = cards.length > 0;
+            }
+
+            open += cards.length;
+            valueCents += columnCents;
         });
 
-        const openKpi = root.querySelector('[data-kpi="open"]');
-        const valueKpi = root.querySelector('[data-kpi="value"]');
-        const weightedKpi = root.querySelector('[data-kpi="weighted"]');
+        root.querySelectorAll('[data-card]').forEach((card) => {
+            const forecast = card.getAttribute('data-previsao') || '';
 
-        if (openKpi !== null) openKpi.textContent = String(open);
-        if (valueKpi !== null) valueKpi.textContent = brl(value);
-        if (weightedKpi !== null) weightedKpi.textContent = brl(weighted);
-    };
-
-    const focusInput = (form) => {
-        const input = form.querySelector('.funnel-compose__input');
-        input?.focus();
-        input?.select();
-    };
-
-    const closeComposers = () => {
-        board.querySelectorAll('.funnel-column--compose').forEach((element) => element.remove());
-        board.querySelectorAll('.funnel-card-compose').forEach((element) => element.remove());
-    };
-
-    const cancelCompose = (form) => {
-        const columnCompose = form.closest('.funnel-column--compose');
-        form.remove();
-        columnCompose?.remove();
-    };
-
-    const buildColumn = (name) => {
-        const section = document.createElement('section');
-        section.className = 'funnel-column';
-        section.dataset.column = '';
-        section.dataset.probability = '10';
-        section.innerHTML = `
-            <div class="funnel-column__head">
-                <div class="funnel-column__heading" data-column-handle draggable="true" title="Segure e arraste para mover a coluna. Clique no título para renomear.">
-                    <div class="funnel-column__ident">
-                        <h2 class="funnel-column__name">
-                            <button class="funnel-column__title" type="button" data-column-title></button>
-                        </h2>
-                        <p class="funnel-column__totals" data-column-totals>R$ 0 · pond. R$ 0</p>
-                    </div>
-                </div>
-                <span class="funnel-column__count" data-column-count>0</span>
-            </div>
-            <div class="funnel-cards" data-cards></div>
-            <div class="funnel-column__footer">
-                <button class="funnel-card-add" type="button" data-add-card>+ negócio</button>
-                <button class="funnel-column__delete" type="button" data-column-delete title="Excluir coluna" aria-label="Excluir coluna">
-                    ${trashSvg}
-                </button>
-            </div>`;
-
-        section.querySelector('[data-column-title]').textContent = name;
-
-        return section;
-    };
-
-    const buildCard = (name) => {
-        const card = document.createElement('article');
-        card.className = 'deal-card deal-card--p2';
-        card.dataset.card = '';
-        card.dataset.value = '0';
-        card.draggable = true;
-        card.innerHTML = `
-            <div class="deal-card__top">
-                <p class="deal-card__name"></p>
-            </div>
-            <p class="deal-card__company">Novo negócio</p>
-            <p class="deal-card__value">
-                R$ 0
-                <em data-card-pond>pond. R$ 0</em>
-            </p>
-            <div class="deal-card__next">
-                <span>Aguardando definição da próxima ação</span>
-            </div>
-            <div class="deal-card__foot">
-                <span>0d na etapa</span>
-                <span>Manual</span>
-            </div>`;
-
-        card.querySelector('.deal-card__name').textContent = name;
-
-        return card;
-    };
-
-    const openColumnComposer = () => {
-        if (board.querySelector('.funnel-column--compose') !== null) {
-            focusInput(board.querySelector('.funnel-column--compose form'));
-            return;
-        }
-
-        const section = document.createElement('section');
-        section.className = 'funnel-column funnel-column--compose';
-        section.innerHTML = `
-            <form class="funnel-compose" novalidate>
-                <input class="funnel-compose__input" type="text" name="columnName" placeholder="Nome da coluna" autocomplete="off" maxlength="60" aria-label="Nome da coluna">
-                <div class="funnel-compose__actions">
-                    <button class="funnel-compose__submit" type="submit">Adicionar coluna</button>
-                    <button class="funnel-compose__cancel" type="button" data-cancel aria-label="Desistir de criar a coluna">×</button>
-                </div>
-            </form>`;
-
-        board.appendChild(section);
-        focusInput(section);
-
-        const form = section.querySelector('form');
-        form.addEventListener('submit', (event) => {
-            event.preventDefault();
-            const input = form.querySelector('.funnel-compose__input');
-            const name = input.value.trim();
-
-            if (name === '') {
-                cancelCompose(form);
+            if (forecast === '') {
                 return;
             }
 
-            const column = buildColumn(name);
-            section.replaceWith(column);
-            updateKpis();
-            scrollToColumn(column);
-        });
+            const date = new Date(`${forecast}T00:00:00`);
 
-        form.querySelector('[data-cancel]').addEventListener('click', () => cancelCompose(form));
-        form.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape') {
-                event.preventDefault();
-                cancelCompose(form);
-            }
-        });
-    };
-
-    const openCardComposer = (column) => {
-        const cards = column.querySelector('[data-cards]');
-        const existing = column.querySelector('.funnel-card-compose');
-
-        if (existing !== null) {
-            focusInput(existing);
-            return;
-        }
-
-        const form = document.createElement('form');
-        form.className = 'funnel-compose funnel-card-compose';
-        form.innerHTML = `
-            <input class="funnel-compose__input" type="text" name="cardName" placeholder="Título do negócio" autocomplete="off" maxlength="80" aria-label="Título do negócio">
-            <div class="funnel-compose__actions">
-                <button class="funnel-compose__submit" type="submit">Adicionar cartão</button>
-                <button class="funnel-compose__cancel" type="button" data-cancel aria-label="Desistir de criar o cartão">×</button>
-            </div>`;
-
-        cards.after(form);
-        focusInput(form);
-
-        form.addEventListener('submit', (event) => {
-            event.preventDefault();
-            const input = form.querySelector('.funnel-compose__input');
-            const name = input.value.trim();
-
-            if (name === '') {
-                form.remove();
+            if (Number.isNaN(date.getTime())) {
                 return;
             }
 
-            const card = buildCard(name);
-            cards.appendChild(card);
-            form.remove();
-            updateKpis();
-        });
-
-        form.querySelector('[data-cancel]').addEventListener('click', () => form.remove());
-        form.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape') {
-                event.preventDefault();
-                form.remove();
+            if (date < today) {
+                late += 1;
+            } else if (date <= sevenDays) {
+                hot += 1;
             }
         });
-    };
 
-    const scrollToColumn = (column) => {
-        const boardRect = board.getBoundingClientRect();
-        const columnRect = column.getBoundingClientRect();
+        const setKpi = (name, text) => {
+            const element = root.querySelector(`[data-kpi="${name}"]`);
 
-        board.scrollBy({
-            left: columnRect.left - boardRect.left - 12,
-            behavior: 'smooth',
-        });
-    };
-
-    const startTitleEditing = (column) => {
-        const heading = column.querySelector('.funnel-column__heading');
-        const name = column.querySelector('.funnel-column__name');
-        const button = name?.querySelector('[data-column-title]');
-
-        if (heading === null || name === null || button === null || name.querySelector('input') !== null) {
-            return;
-        }
-
-        const original = button.textContent;
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.className = 'funnel-column__title-input';
-        input.value = original;
-        input.maxLength = 60;
-        input.setAttribute('aria-label', 'Nome da coluna');
-
-        heading.draggable = false;
-        heading.classList.add('is-editing');
-        name.replaceChildren(input);
-        input.focus();
-        input.select();
-
-        let finished = false;
-        const finish = (save) => {
-            if (finished) {
-                return;
+            if (element !== null) {
+                element.textContent = text;
             }
-            finished = true;
-
-            const value = input.value.trim();
-            if (save && value !== '') {
-                button.textContent = value;
-
-                const remove = column.querySelector('[data-column-delete]');
-                if (remove !== null) {
-                    remove.setAttribute('aria-label', `Excluir coluna ${value}`);
-                }
-            }
-
-            name.replaceChildren(button);
-            heading.draggable = true;
-            heading.classList.remove('is-editing');
         };
 
-        input.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter') {
-                event.preventDefault();
-                finish(true);
-            } else if (event.key === 'Escape') {
-                event.preventDefault();
-                finish(false);
-            }
-        });
-        input.addEventListener('blur', () => finish(true));
+        setKpi('abertos', String(open));
+        setKpi('atrasados', String(late));
+        setKpi('quentes', String(hot));
+
+        if (admin) {
+            setKpi('valor', brl.format(valueCents / 100));
+            setKpi('ticket', open > 0 ? brl.format(Math.floor(valueCents / open) / 100) : '—');
+        }
     };
 
-    root.addEventListener('click', (event) => {
-        const title = event.target.closest('[data-column-title]');
-        if (title !== null) {
-            if (suppressTitleClick) {
-                return;
-            }
-            const column = title.closest('[data-column]');
-            if (column !== null) {
-                startTitleEditing(column);
-            }
-            return;
+    const cleanupDrag = () => {
+        if (draggedCard !== null) {
+            draggedCard.classList.remove('is-dragging');
         }
 
-        const addColumn = event.target.closest('[data-add-column]');
-        if (addColumn !== null) {
-            openColumnComposer();
-            return;
-        }
-
-        const addCard = event.target.closest('[data-add-card]');
-        if (addCard !== null) {
-            const column = addCard.closest('[data-column]');
-            if (column !== null) {
-                openCardComposer(column);
-            }
-            return;
-        }
-
-        const removeColumn = event.target.closest('[data-column-delete]');
-        if (removeColumn !== null) {
-            const column = removeColumn.closest('[data-column]');
-            if (column === null || column.querySelector('[data-card]') !== null) {
-                return;
-            }
-            column.remove();
-            updateKpis();
-        }
-    });
-
-    board.addEventListener('dragstart', (event) => {
-        const handle = event.target.closest('[data-column-handle]');
-        if (handle !== null) {
-            const column = handle.closest('[data-column]');
-            if (column === null) {
-                return;
-            }
-            draggedColumn = column;
-            column.classList.add('is-column-dragging');
-            event.dataTransfer.effectAllowed = 'move';
-            event.dataTransfer.setData('text/plain', column.querySelector('.funnel-column__name')?.textContent ?? '');
-            return;
-        }
-
-        const card = event.target.closest('[data-card]');
-        if (card !== null) {
-            draggedCard = card;
-            card.classList.add('is-dragging');
-            event.dataTransfer.effectAllowed = 'move';
-            event.dataTransfer.setData('text/plain', card.querySelector('.deal-card__name')?.textContent ?? '');
-        }
-    });
-
-    board.addEventListener('dragend', () => {
-        const draggedAColumn = draggedColumn !== null;
-        clearDragState();
-        updateKpis();
-
-        if (draggedAColumn) {
-            suppressTitleClick = true;
-            window.setTimeout(() => {
-                suppressTitleClick = false;
-            }, 80);
-        }
-    });
-
-    board.addEventListener('dragover', (event) => {
-        if (draggedColumn !== null) {
-            event.preventDefault();
-            clearDropMarks();
-
-            const target = event.target.closest('[data-column]');
-            if (target === null || target === draggedColumn) {
-                return;
-            }
-
-            const rect = target.getBoundingClientRect();
-            const after = event.clientX > rect.left + rect.width / 2;
-            target.classList.add(after ? 'is-drop-after' : 'is-drop-before');
-            columnDrop = { target, after };
-            return;
-        }
-
-        if (draggedCard === null) {
-            return;
-        }
-
-        const column = event.target.closest('[data-column]');
-        if (column === null) {
-            return;
-        }
-
-        event.preventDefault();
-        board.querySelectorAll('.is-drop-target, .deal-card.is-drop-before').forEach((element) => {
-            element.classList.remove('is-drop-target', 'is-drop-before');
+        root.querySelectorAll('.deal-card.is-drop-before').forEach((card) => {
+            card.classList.remove('is-drop-before');
         });
 
-        const cards = [...column.querySelectorAll('[data-card]:not(.is-dragging)')];
-        let reference = null;
-        for (const card of cards) {
-            const rect = card.getBoundingClientRect();
-            if (event.clientY < rect.top + rect.height / 2) {
-                reference = card;
-                break;
+        root.querySelectorAll('[data-cards].is-drop-target').forEach((zone) => {
+            zone.classList.remove('is-drop-target');
+        });
+
+        draggedCard = null;
+        dragOrigin = null;
+        dragOverColumn = null;
+        dropReference = null;
+        interactivePress = false;
+    };
+
+    const rollbackCard = (card, origin) => {
+        if (origin === null || origin === undefined) {
+            return;
+        }
+
+        const parent = origin.parent;
+
+        if (parent === null || parent === undefined) {
+            return;
+        }
+
+        if (origin.next !== null && origin.next !== undefined && origin.next.parentElement === parent) {
+            parent.insertBefore(card, origin.next);
+        } else {
+            parent.appendChild(card);
+        }
+
+        card.setAttribute('data-etapa', origin.stage);
+        updateMoveOptions(card, origin.stage);
+    };
+
+    const moveCard = async (card, targetStage, origin) => {
+        const id = card.getAttribute('data-id') || '';
+        const column = root.querySelector(`[data-column][data-etapa="${targetStage}"]`);
+        const label = column !== null ? (column.getAttribute('data-etapa-label') || targetStage) : targetStage;
+
+        try {
+            const response = await fetch(`${dealBase}/${encodeURIComponent(id)}/etapa`, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                    'X-CSRF-Token': csrf,
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: new URLSearchParams({
+                    _csrf: csrf,
+                    etapa: targetStage,
+                }),
+            });
+
+            let payload = null;
+            try {
+                payload = await response.json();
+            } catch (error) {
+                payload = null;
+            }
+
+            if (!response.ok || payload === null || payload.ok !== true) {
+                const message = payload !== null && payload.error !== undefined && typeof payload.error.message === 'string'
+                    ? payload.error.message
+                    : 'Não foi possível mover o negócio.';
+                throw new Error(message);
+            }
+
+            updateCsrf(payload);
+            const days = Number(payload?.data?.dias_etapa ?? 0);
+            const safeDays = Number.isFinite(days) ? days : 0;
+
+            card.setAttribute('data-etapa', targetStage);
+            setCardDays(card, safeDays);
+            updateCardSnapshot(card, targetStage, safeDays);
+            updateMoveOptions(card, targetStage);
+            card.querySelectorAll('details[open]').forEach((details) => details.removeAttribute('open'));
+            refreshSummary();
+            announce(payload.message || `Negócio movido para ${label}`);
+            toast(payload.message || `Negócio movido para ${label}.`, 'success');
+        } catch (error) {
+            rollbackCard(card, origin);
+            refreshSummary();
+            const message = error instanceof Error && error.message !== ''
+                ? error.message
+                : 'Não foi possível mover o negócio.';
+            toast(message, 'error');
+            announce('Não foi possível mover o negócio.');
+        }
+    };
+
+    const openDealDialog = (mode, data = {}, trigger = null) => {
+        if (dealDialog === null || dealForm === null) {
+            return;
+        }
+
+        dealForm.reset();
+        clearErrors(dealForm);
+
+        const tokenField = dealForm.elements.namedItem('_csrf');
+
+        if (tokenField !== null && 'value' in tokenField) {
+            tokenField.value = csrf;
+        }
+
+        const editing = mode === 'editar';
+        const id = data.id !== undefined && data.id !== null ? String(data.id) : '';
+
+        dealForm.action = editing && id !== '' ? `${dealBase}/${id}` : dealBase;
+
+        if (dealTitle !== null) {
+            dealTitle.textContent = editing ? 'Editar negócio' : 'Novo negócio';
+        }
+
+        if (dealSubmit !== null) {
+            dealSubmit.textContent = editing ? 'Salvar alterações' : 'Criar negócio';
+            dealSubmit.disabled = false;
+            dealSubmit.removeAttribute('data-submitting');
+        }
+
+        if (editing) {
+            const fields = [
+                'titulo',
+                'cliente_id',
+                'responsavel_id',
+                'servico_id',
+                'etapa',
+                'origem',
+                'previsao_fechamento',
+                'condicao_pagamento',
+                'concorrente',
+            ];
+
+            fields.forEach((name) => {
+                const field = dealForm.elements.namedItem(name);
+
+                if (field !== null && 'value' in field) {
+                    field.value = data[name] !== undefined && data[name] !== null ? String(data[name]) : '';
+                }
+            });
+
+            const valueField = dealForm.elements.namedItem('valor');
+
+            if (valueField !== null && 'value' in valueField) {
+                valueField.value = data.valor_input !== undefined && data.valor_input !== null
+                    ? String(data.valor_input)
+                    : '';
+            }
+
+            // Um negócio antigo pode apontar para cliente/serviço/responsável
+            // fora da primeira página de opções. Garante a opção atual.
+            ensureOption(dealForm.elements.namedItem('cliente_id'), data.cliente_id, data.cliente_nome);
+            ensureOption(dealForm.elements.namedItem('servico_id'), data.servico_id, data.servico_nome);
+            ensureOption(
+                dealForm.elements.namedItem('responsavel_id'),
+                data.responsavel_id,
+                [data.responsavel_nome, data.responsavel_sobrenome].filter((part) => typeof part === 'string' && part !== '').join(' ')
+            );
+
+            ['cliente_id', 'servico_id', 'responsavel_id'].forEach((name) => {
+                const field = dealForm.elements.namedItem(name);
+
+                if (field !== null && 'value' in field) {
+                    field.value = data[name] !== undefined && data[name] !== null ? String(data[name]) : '';
+                }
+            });
+        }
+
+        if (!editing && data.etapa !== undefined && data.etapa !== '') {
+            const stageField = dealForm.elements.namedItem('etapa');
+
+            if (stageField !== null && 'value' in stageField) {
+                stageField.value = String(data.etapa);
             }
         }
 
-        reference?.classList.add('is-drop-before');
+        openDialog(dealDialog, trigger);
+        focusFirst(dealDialog);
+    };
 
-        const container = column.querySelector('[data-cards]');
-        container?.classList.add('is-drop-target');
-        cardDrop = { column, reference };
-    });
+    const openDeleteDialog = (action, title, trigger = null) => {
+        if (deleteDialog === null || deleteForm === null) {
+            return;
+        }
 
-    board.addEventListener('drop', (event) => {
-        if (draggedColumn !== null) {
+        deleteForm.action = action;
+        const deleteSubmit = deleteForm.querySelector('[type="submit"]');
+
+        if (deleteSubmit !== null) {
+            deleteSubmit.removeAttribute('data-submitting');
+            deleteSubmit.disabled = false;
+        }
+
+        if (deleteName !== null) {
+            deleteName.textContent = title !== '' ? title : 'este negócio';
+        }
+
+        openDialog(deleteDialog, trigger);
+        focusFirst(deleteDialog);
+    };
+
+    const currentFiltersUrl = () => {
+        if (filterForm === null) {
+            return new URL(window.location.href);
+        }
+
+        const params = new URLSearchParams();
+        const data = new FormData(filterForm);
+
+        data.forEach((value, key) => {
+            if (String(value).trim() !== '') {
+                params.append(key, String(value));
+            }
+        });
+
+        const url = new URL(filterForm.action, window.location.href);
+        url.search = params.toString();
+
+        return url;
+    };
+
+    let filterTimer = null;
+    let filterLoading = false;
+
+    const refreshBoard = async () => {
+        if (filterForm === null || filterLoading) {
+            return;
+        }
+
+        filterLoading = true;
+        filterForm.setAttribute('aria-busy', 'true');
+        const url = currentFiltersUrl();
+
+        try {
+            const response = await fetch(url.toString(), {
+                credentials: 'same-origin',
+                headers: { Accept: 'text/html' },
+            });
+
+            if (!response.ok) {
+                throw new Error('Não foi possível aplicar os filtros.');
+            }
+
+            const html = await response.text();
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const nextKpis = doc.querySelector('[data-kpis]');
+            const nextBoard = doc.querySelector('[data-board]');
+            const kpis = root.querySelector('[data-kpis]');
+
+            if (nextKpis === null || nextBoard === null) {
+                window.location.assign(url.toString());
+                return;
+            }
+
+            if (kpis !== null) {
+                kpis.innerHTML = nextKpis.innerHTML;
+            }
+
+            const board = root.querySelector('[data-board]');
+
+            if (board !== null) {
+                board.innerHTML = nextBoard.innerHTML;
+            }
+
+            const currentEmpty = root.querySelector('.funnel-empty-global');
+            const nextEmpty = doc.querySelector('.funnel-empty-global');
+
+            if (currentEmpty !== null) {
+                currentEmpty.remove();
+            }
+
+            if (nextEmpty !== null && board !== null) {
+                nextEmpty.querySelectorAll('.empty-state__cta').forEach((link) => {
+                    link.setAttribute('data-new-deal', '');
+                });
+                board.before(nextEmpty);
+            }
+
+            window.history.replaceState({}, '', url.pathname + url.search);
+            cleanupDrag();
+            announce('Filtros aplicados.');
+        } catch (error) {
+            toast(error instanceof Error && error.message !== '' ? error.message : 'Não foi possível aplicar os filtros.', 'error');
+        } finally {
+            filterLoading = false;
+            filterForm.removeAttribute('aria-busy');
+        }
+    };
+
+    const markDragOver = (column) => {
+        if (dragOverColumn === column) {
+            return;
+        }
+
+        if (dragOverColumn !== null) {
+            dragOverColumn.querySelector('[data-cards]')?.classList.remove('is-drop-target');
+        }
+
+        dragOverColumn = column;
+        column.querySelector('[data-cards]')?.classList.add('is-drop-target');
+    };
+
+    // Cliques: diálogos, links "Novo/Editar" e fechamento dos menus.
+    root.addEventListener('click', (event) => {
+        if (!(event.target instanceof Element)) {
+            return;
+        }
+
+        if (event.target.closest('[data-close-deal]') !== null) {
+            closeDialog(dealDialog);
+            return;
+        }
+
+        if (event.target.closest('[data-close-delete]') !== null) {
+            closeDialog(deleteDialog);
+            return;
+        }
+
+        const newDeal = event.target.closest('[data-new-deal]');
+
+        if (newDeal !== null) {
             event.preventDefault();
-            if (columnDrop !== null && columnDrop.target !== draggedColumn) {
-                if (columnDrop.after) {
-                    columnDrop.target.after(draggedColumn);
-                } else {
-                    columnDrop.target.before(draggedColumn);
-                }
-            }
-            clearDragState();
-            updateKpis();
+            const stage = newDeal.getAttribute('data-stage') || '';
+            openDealDialog('novo', stage !== '' ? { etapa: stage } : {}, newDeal);
             return;
         }
 
-        if (draggedCard === null) {
-            return;
+        const editDeal = event.target.closest('[data-edit-deal]');
+
+        if (editDeal !== null) {
+            event.preventDefault();
+            const card = editDeal.closest('[data-card]');
+            openDealDialog('editar', parseDeal(card), editDeal);
         }
-
-        event.preventDefault();
-        const column = cardDrop?.column ?? event.target.closest('[data-column]');
-        const reference = cardDrop?.reference ?? null;
-
-        if (column !== null) {
-            const container = column.querySelector('[data-cards]');
-            if (container !== null) {
-                if (reference !== null && reference.parentElement === container) {
-                    container.insertBefore(draggedCard, reference);
-                } else {
-                    container.appendChild(draggedCard);
-                }
-            }
-        }
-
-        clearDragState();
-        updateKpis();
     });
 
-    // Fecha o menu de filtros ao clicar fora dele.
+    // Fecha menus abertos ao clicar fora deles.
     document.addEventListener('click', (event) => {
-        document.querySelectorAll('details.funnel-filter[open]').forEach((details) => {
+        if (!(event.target instanceof Element)) {
+            return;
+        }
+
+        root.querySelectorAll('details[data-card-menu][open]').forEach((details) => {
+            if (!details.contains(event.target)) {
+                details.removeAttribute('open');
+            }
+        });
+
+        root.querySelectorAll('details.funnel-filter[open]').forEach((details) => {
             if (!details.contains(event.target)) {
                 details.removeAttribute('open');
             }
         });
     });
 
-    // Marca visualmente a opção escolhida no menu de filtros (sem filtrar ainda).
-    root.querySelectorAll('.funnel-filter__option').forEach((option) => {
-        option.addEventListener('click', () => {
-            root.querySelectorAll('.funnel-filter__option').forEach((item) => {
-                item.classList.remove('is-selected');
-                item.setAttribute('aria-pressed', 'false');
-                const check = item.querySelector('.funnel-filter__check');
-                if (check !== null) check.textContent = '';
-            });
+    // Formulários: exclusão inline pede confirmação; "Mover para..." usa API.
+    root.addEventListener('submit', (event) => {
+        const form = event.target;
 
-            option.classList.add('is-selected');
-            option.setAttribute('aria-pressed', 'true');
-            const check = option.querySelector('.funnel-filter__check');
-            if (check !== null) check.textContent = '✓';
+        if (!(form instanceof HTMLFormElement)) {
+            return;
+        }
 
-            option.closest('details')?.removeAttribute('open');
+        if (form.matches('[data-delete-inline]')) {
+            event.preventDefault();
+            openDeleteDialog(
+                form.getAttribute('action') || form.action,
+                form.getAttribute('data-deal-title') || 'este negócio',
+                form.querySelector('button')
+            );
+            return;
+        }
+
+        if (!form.matches('[data-move-form]')) {
+            return;
+        }
+
+        const card = form.closest('[data-card]');
+        const select = form.querySelector('select[name="etapa"]');
+
+        if (card === null || select === null || select.value === '') {
+            return;
+        }
+
+        const targetColumn = root.querySelector(`[data-column][data-etapa="${select.value}"]`);
+        const targetStage = select.value;
+
+        if (targetColumn === null || targetStage === card.getAttribute('data-etapa')) {
+            return;
+        }
+
+        event.preventDefault();
+
+        const dropzone = targetColumn.querySelector('[data-cards]');
+
+        if (dropzone === null) {
+            return;
+        }
+
+        const origin = {
+            parent: card.parentElement,
+            next: card.nextElementSibling,
+            stage: card.getAttribute('data-etapa') || '',
+        };
+
+        dropzone.appendChild(card);
+        card.setAttribute('data-etapa', targetStage);
+        refreshSummary();
+
+        void moveCard(card, targetStage, origin);
+    });
+
+    dealForm?.addEventListener('submit', () => {
+        if (dealSubmit !== null && dealSubmit.dataset.submitting !== '1') {
+            dealSubmit.dataset.submitting = '1';
+            dealSubmit.disabled = true;
+        }
+    });
+
+    deleteForm?.addEventListener('submit', () => {
+        const submit = deleteForm.querySelector('[type="submit"]');
+
+        if (submit !== null && submit.dataset.submitting !== '1') {
+            submit.dataset.submitting = '1';
+            submit.disabled = true;
+        }
+    });
+
+    // DnD com atualização otimista.
+    root.addEventListener('pointerdown', (event) => {
+        if (!(event.target instanceof Element)) {
+            return;
+        }
+
+        interactivePress = event.target.closest('a, button, select, summary, details, form, input, label, textarea') !== null;
+    });
+
+    root.addEventListener('pointerup', () => {
+        interactivePress = false;
+    });
+
+    root.addEventListener('dragstart', (event) => {
+        if (!(event.target instanceof Element)) {
+            return;
+        }
+
+        if (interactivePress
+            || event.target.closest('a, button, select, summary, details, form, input, label, textarea') !== null) {
+            interactivePress = false;
+            event.preventDefault();
+            return;
+        }
+
+        const card = event.target.closest('[data-card]');
+
+        if (card === null) {
+            return;
+        }
+
+        draggedCard = card;
+        dragOrigin = {
+            parent: card.parentElement,
+            next: card.nextElementSibling,
+            stage: card.getAttribute('data-etapa') || '',
+        };
+
+        card.classList.add('is-dragging');
+
+        if (event.dataTransfer !== null) {
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('text/plain', card.getAttribute('data-id') || '');
+        }
+    });
+
+    root.addEventListener('dragover', (event) => {
+        if (draggedCard === null || !(event.target instanceof Element)) {
+            return;
+        }
+
+        const column = event.target.closest('[data-column]');
+
+        if (column === null) {
+            return;
+        }
+
+        event.preventDefault();
+
+        if (event.dataTransfer !== null) {
+            event.dataTransfer.dropEffect = 'move';
+        }
+
+        markDragOver(column);
+
+        root.querySelectorAll('.deal-card.is-drop-before').forEach((card) => {
+            card.classList.remove('is-drop-before');
+        });
+
+        const dropzone = column.querySelector('[data-cards]');
+        dropReference = null;
+
+        if (dropzone === null) {
+            return;
+        }
+
+        const cards = [...dropzone.querySelectorAll('[data-card]:not(.is-dragging)')];
+
+        for (const card of cards) {
+            const rect = card.getBoundingClientRect();
+
+            if (event.clientY < rect.top + rect.height / 2) {
+                dropReference = card;
+                card.classList.add('is-drop-before');
+                break;
+            }
+        }
+    });
+
+    root.addEventListener('drop', (event) => {
+        if (draggedCard === null || dragOrigin === null || !(event.target instanceof Element)) {
+            return;
+        }
+
+        const column = event.target.closest('[data-column]');
+
+        if (column === null) {
+            return;
+        }
+
+        event.preventDefault();
+
+        const card = draggedCard;
+        const origin = dragOrigin;
+        const targetStage = column.getAttribute('data-etapa') || '';
+        const dropzone = column.querySelector('[data-cards]');
+
+        if (targetStage === origin.stage || dropzone === null) {
+            cleanupDrag();
+            return;
+        }
+
+        if (dropReference !== null && dropReference.parentElement === dropzone) {
+            dropzone.insertBefore(card, dropReference);
+        } else {
+            dropzone.appendChild(card);
+        }
+
+        card.setAttribute('data-etapa', targetStage);
+        cleanupDrag();
+        refreshSummary();
+
+        void moveCard(card, targetStage, origin);
+    });
+
+    root.addEventListener('dragend', () => {
+        cleanupDrag();
+    });
+
+    if (filterForm !== null) {
+        filterForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            void refreshBoard();
+        });
+
+        filterForm.addEventListener('change', (event) => {
+            if (!(event.target instanceof HTMLElement)) {
+                return;
+            }
+
+            if (event.target.matches('input[type="checkbox"]')) {
+                void refreshBoard();
+                return;
+            }
+
+            if (event.target.matches('select, input[type="date"]')) {
+                if (filterTimer !== null) {
+                    window.clearTimeout(filterTimer);
+                }
+
+                filterTimer = window.setTimeout(() => {
+                    void refreshBoard();
+                }, 220);
+            }
+        });
+    }
+
+    [dealDialog, deleteDialog].forEach((dialog) => {
+        if (dialog === null || dialog === undefined) {
+            return;
+        }
+
+        dialog.addEventListener('close', () => {
+            const trigger = dialog.__returnFocus;
+
+            if (trigger !== null && trigger !== undefined && document.contains(trigger) && typeof trigger.focus === 'function') {
+                trigger.focus();
+            }
         });
     });
 
-    updateKpis();
+    if (dealDialog !== null && dealDialog.getAttribute('data-open') === '1') {
+        dealDialog.removeAttribute('open');
+        openDialog(dealDialog);
+        focusFirst(dealDialog);
+    }
 }
