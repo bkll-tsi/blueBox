@@ -24,7 +24,8 @@ final class NegocioRepository
 
     private const COLUNAS_BASE = 'n.id, n.conta_id, n.titulo, n.cliente_id, n.responsavel_id,
                                   n.servico_id, n.etapa, n.origem, n.previsao_fechamento, n.status,
-                                  n.condicao_pagamento, n.concorrente, n.criado_por, n.criado_em,
+                                  n.condicao_pagamento, n.concorrente, n.motivo_perda,
+                                  n.data_fechamento, n.fechado_por, n.criado_por, n.criado_em,
                                   n.atualizado_em, n.excluido_em';
 
     private PDO $pdo;
@@ -328,6 +329,75 @@ final class NegocioRepository
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->bindValue(':conta_id', $contaId, PDO::PARAM_INT);
         $stmt->bindValue(':status', Negocio::STATUS_ABERTO, PDO::PARAM_STR);
+        $stmt->execute();
+
+        return $stmt->rowCount() > 0;
+    }
+
+    /**
+     * Fecha o negócio como ganho.
+     *
+     * O WHERE repete as invariantes do banco (etapa de Fechamento e valor
+     * preenchido) para que nenhuma chamada feche um negócio incompleto.
+     */
+    public function closeAsWon(int $id, int $contaId, int $atorId): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE negocios
+             SET status = :status_ganho,
+                 data_fechamento = NOW(),
+                 fechado_por = :fechado_por,
+                 motivo_perda = NULL,
+                 atualizado_em = NOW()
+             WHERE id = :id
+               AND conta_id = :conta_id
+               AND status = :status_aberto
+               AND etapa = :etapa_fechamento
+               AND valor IS NOT NULL
+               AND excluido_em IS NULL'
+        );
+        $stmt->bindValue(':status_ganho', Negocio::STATUS_GANHO, PDO::PARAM_STR);
+        $stmt->bindValue(':fechado_por', $atorId, PDO::PARAM_INT);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->bindValue(':conta_id', $contaId, PDO::PARAM_INT);
+        $stmt->bindValue(':status_aberto', Negocio::STATUS_ABERTO, PDO::PARAM_STR);
+        $stmt->bindValue(':etapa_fechamento', 'fechamento', PDO::PARAM_STR);
+        $stmt->execute();
+
+        return $stmt->rowCount() > 0;
+    }
+
+    /**
+     * Fecha o negócio como perdido, gravando motivo e, se informado, o
+     * concorrente. O concorrente anterior é mantido quando o campo vem vazio.
+     */
+    public function closeAsLost(
+        int $id,
+        int $contaId,
+        int $atorId,
+        string $motivoPerda,
+        ?string $concorrente
+    ): bool {
+        $stmt = $this->pdo->prepare(
+            'UPDATE negocios
+             SET status = :status_perdido,
+                 data_fechamento = NOW(),
+                 fechado_por = :fechado_por,
+                 motivo_perda = :motivo_perda,
+                 concorrente = COALESCE(:concorrente, concorrente),
+                 atualizado_em = NOW()
+             WHERE id = :id
+               AND conta_id = :conta_id
+               AND status = :status_aberto
+               AND excluido_em IS NULL'
+        );
+        $stmt->bindValue(':status_perdido', Negocio::STATUS_PERDIDO, PDO::PARAM_STR);
+        $stmt->bindValue(':fechado_por', $atorId, PDO::PARAM_INT);
+        $stmt->bindValue(':motivo_perda', $motivoPerda, PDO::PARAM_STR);
+        $stmt->bindValue(':concorrente', $concorrente, $concorrente === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->bindValue(':conta_id', $contaId, PDO::PARAM_INT);
+        $stmt->bindValue(':status_aberto', Negocio::STATUS_ABERTO, PDO::PARAM_STR);
         $stmt->execute();
 
         return $stmt->rowCount() > 0;
