@@ -330,6 +330,47 @@ export function initFunnel() {
         }
     };
 
+    // O detalhe do negócio pode mover a etapa enquanto o funil continua
+    // montado atrás do modal. Nesse caso reposicionamos o card sem novo POST.
+    document.addEventListener('deal:etapa-alterada', (event) => {
+        const detail = event instanceof CustomEvent ? event.detail : null;
+
+        if (detail === null || typeof detail !== 'object') {
+            return;
+        }
+
+        const id = String(detail.id ?? '');
+        const stage = String(detail.etapa ?? '');
+
+        if (id === '' || stage === '') {
+            return;
+        }
+
+        const card = [...root.querySelectorAll('[data-card]')]
+            .find((candidate) => candidate.getAttribute('data-id') === id);
+        const column = [...root.querySelectorAll('[data-column]')]
+            .find((candidate) => candidate.getAttribute('data-etapa') === stage);
+        const dropzone = column instanceof HTMLElement ? column.querySelector('[data-cards]') : null;
+
+        if (!(card instanceof HTMLElement) || !(dropzone instanceof HTMLElement)) {
+            return;
+        }
+
+        if (card.getAttribute('data-etapa') === stage) {
+            return;
+        }
+
+        const days = Number(detail.diasEtapa ?? 0);
+        const safeDays = Number.isFinite(days) ? days : 0;
+
+        dropzone.appendChild(card);
+        card.setAttribute('data-etapa', stage);
+        setCardDays(card, safeDays);
+        updateCardSnapshot(card, stage, safeDays);
+        updateMoveOptions(card, stage);
+        refreshSummary();
+    });
+
     const cleanupDrag = () => {
         if (draggedCard !== null) {
             draggedCard.classList.remove('is-dragging');

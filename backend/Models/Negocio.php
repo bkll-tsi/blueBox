@@ -53,6 +53,8 @@ final readonly class Negocio
         public ?string $servicoNome = null,
         public int $diasEtapa = 0,
         public ?DateTimeImmutable $proximaTarefa = null,
+        public ?DateTimeImmutable $dataFechamento = null,
+        public ?int $fechadoPor = null,
     ) {}
 
     /**
@@ -92,6 +94,10 @@ final readonly class Negocio
             servicoNome: self::text($row['servico_nome'] ?? null),
             diasEtapa: max(0, (int) ($row['dias_etapa'] ?? 0)),
             proximaTarefa: self::date($row['proxima_tarefa'] ?? null),
+            dataFechamento: self::date($row['data_fechamento'] ?? null),
+            fechadoPor: isset($row['fechado_por']) && $row['fechado_por'] !== null
+                ? (int) $row['fechado_por']
+                : null,
         );
     }
 
@@ -153,6 +159,8 @@ final readonly class Negocio
             'condicao_pagamento' => $this->condicaoPagamento,
             'concorrente' => $this->concorrente,
             'motivo_perda' => $this->motivoPerda,
+            'data_fechamento' => $this->dataFechamento?->format('Y-m-d H:i:s'),
+            'fechado_por' => $this->fechadoPor,
             'dias_etapa' => $this->diasEtapa,
             'proxima_tarefa' => $this->proximaTarefa?->format('Y-m-d'),
             'criado_por' => $this->criadoPor,

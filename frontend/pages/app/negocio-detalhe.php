@@ -18,6 +18,8 @@ use App\Models\Enums\EtapaNegocio;
  * @var array<string, string> $asyncUrls
  * @var array<string, string> $asyncFallbacks
  * @var bool $podeEditar
+ * @var bool $podeMover
+ * @var string $moverUrl
  * @var string $editarUrl
  * @var string $voltarUrl
  * @var array<int, \App\Models\HistoricoNegocio> $historicoItens
@@ -153,16 +155,42 @@ $etapaIndice = $etapaIndice === false ? 0 : (int) $etapaIndice;
             </section>
         </div>
 
+        <?php $podeMoverEtapa = $podeMover && $neg->status === 'aberto'; ?>
         <ol class="deal-steps" aria-label="Etapas do negócio">
             <?php foreach ($etapas as $indice => $etapa): ?>
                 <?php
                 $estado = $indice < $etapaIndice ? 'is-past' : ($indice === $etapaIndice ? 'is-current' : 'is-future');
+                $atual = $indice === $etapaIndice;
                 ?>
-                <li class="deal-step <?= $estado ?>"<?= $indice === $etapaIndice ? ' aria-current="step"' : '' ?>>
-                    <?= e($etapa->label()) ?>
+                <li
+                    class="deal-step <?= $estado ?><?= $podeMoverEtapa ? ' is-clickable' : '' ?>"
+                    data-deal-step="<?= e($etapa->value) ?>"
+                    <?= $atual ? 'aria-current="step"' : '' ?>
+                >
+                    <?php if ($podeMoverEtapa): ?>
+                        <form
+                            class="deal-step__form"
+                            method="post"
+                            action="<?= e($moverUrl) ?>"
+                            data-deal-stage-form
+                        >
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="etapa" value="<?= e($etapa->value) ?>">
+                            <button
+                                class="deal-step__button"
+                                type="submit"
+                                data-deal-stage-button
+                                <?= $atual ? 'disabled' : '' ?>
+                            ><?= e($etapa->label()) ?></button>
+                        </form>
+                    <?php else: ?>
+                        <span class="deal-step__label"><?= e($etapa->label()) ?></span>
+                    <?php endif; ?>
                 </li>
             <?php endforeach; ?>
         </ol>
+
+        <p class="deal-steps__feedback" data-deal-stage-feedback role="alert" aria-live="polite" hidden></p>
 
         <nav class="deal-tabs" role="tablist" aria-label="Seções do negócio">
             <?php foreach ($abas as $aba): ?>
@@ -192,6 +220,16 @@ $etapaIndice = $etapaIndice === false ? 0 : (int) $etapaIndice;
                 <?= $abaAtiva === 'resumo' ? '' : 'hidden' ?>
             >
                 <?php require BASE_PATH . '/frontend/components/deal/tabs/resumo.php'; ?>
+
+                <?php if ($actionsUrl !== null): ?>
+                    <div
+                        class="deal-actions-top"
+                        id="deal-actions"
+                        data-deal-slot="actions"
+                        data-url="<?= e($actionsUrl) ?>"
+                        aria-live="polite"
+                    ></div>
+                <?php endif; ?>
             </section>
 
             <?php
@@ -234,18 +272,5 @@ $etapaIndice = $etapaIndice === false ? 0 : (int) $etapaIndice;
                 <?php require BASE_PATH . '/frontend/components/deal/tabs/historico.php'; ?>
             </section>
         </div>
-
-        <?php if ($actionsUrl !== null): ?>
-            <div class="deal-divider" aria-hidden="true"></div>
-            <footer class="deal-footer">
-                <div
-                    class="deal-slot deal-slot--actions"
-                    id="deal-actions"
-                    data-deal-slot="actions"
-                    data-url="<?= e($actionsUrl) ?>"
-                    aria-live="polite"
-                ></div>
-            </footer>
-        <?php endif; ?>
     </div>
 </div>

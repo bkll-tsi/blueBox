@@ -73,6 +73,7 @@ final class DealDetailController
         $proximaTarefa = $this->repositorio->nextTask($negocioId, $contaId);
         $pessoas = $this->repositorio->peopleSummary($negocioId, $contaId);
         $podeEditar = PermissionService::can($usuario, 'negocio.editar');
+        $podeMover = PermissionService::can($usuario, 'negocio.mover');
 
         $hoje = new DateTimeImmutable('today');
         $diasInteracao = null;
@@ -183,6 +184,8 @@ final class DealDetailController
             'asyncUrls' => $asyncUrls,
             'asyncFallbacks' => $asyncFallbacks,
             'podeEditar' => $podeEditar,
+            'podeMover' => $podeMover,
+            'moverUrl' => url('/funil/negocios/' . $negocioId . '/etapa'),
             'editarUrl' => url('/funil?negocio=' . $negocioId . '&editar=' . $negocioId),
             'voltarUrl' => url('/funil'),
             'historicoItens' => $historico,
