@@ -6,6 +6,7 @@ import { initUpload } from './modules/upload.js';
 import { initProposalForm } from './modules/proposal.js';
 import { initProposalApproval } from './modules/proposal-approval.js';
 import { initInteractions } from './modules/interactions.js';
+import { initDealPersons } from './modules/deal-persons.js';
 
 /**
  * Bootstrap do app shell autenticado.
@@ -18,6 +19,7 @@ initUpload();
 initProposalForm();
 initProposalApproval();
 initInteractions();
+initDealPersons();
 
 // Fecha o menu do usuário ao clicar fora dele.
 document.addEventListener('click', (event) => {
