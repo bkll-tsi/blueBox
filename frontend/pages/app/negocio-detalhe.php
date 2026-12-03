@@ -18,6 +18,8 @@ use App\Models\Enums\EtapaNegocio;
  * @var array<string, string> $asyncUrls
  * @var array<string, string> $asyncFallbacks
  * @var bool $podeEditar
+ * @var bool $podeMover
+ * @var string $moverUrl
  * @var string $editarUrl
  * @var string $voltarUrl
  * @var array<int, \App\Models\HistoricoNegocio> $historicoItens
@@ -192,6 +194,16 @@ $etapaIndice = $etapaIndice === false ? 0 : (int) $etapaIndice;
                 <?= $abaAtiva === 'resumo' ? '' : 'hidden' ?>
             >
                 <?php require BASE_PATH . '/frontend/components/deal/tabs/resumo.php'; ?>
+
+                <?php if ($actionsUrl !== null): ?>
+                    <div
+                        class="deal-actions-top"
+                        id="deal-actions"
+                        data-deal-slot="actions"
+                        data-url="<?= e($actionsUrl) ?>"
+                        aria-live="polite"
+                    ></div>
+                <?php endif; ?>
             </section>
 
             <?php
@@ -234,18 +246,5 @@ $etapaIndice = $etapaIndice === false ? 0 : (int) $etapaIndice;
                 <?php require BASE_PATH . '/frontend/components/deal/tabs/historico.php'; ?>
             </section>
         </div>
-
-        <?php if ($actionsUrl !== null): ?>
-            <div class="deal-divider" aria-hidden="true"></div>
-            <footer class="deal-footer">
-                <div
-                    class="deal-slot deal-slot--actions"
-                    id="deal-actions"
-                    data-deal-slot="actions"
-                    data-url="<?= e($actionsUrl) ?>"
-                    aria-live="polite"
-                ></div>
-            </footer>
-        <?php endif; ?>
     </div>
 </div>
