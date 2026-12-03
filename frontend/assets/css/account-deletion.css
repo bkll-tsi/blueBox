@@ -1,0 +1,134 @@
+/* Exclusão de conta (LGPD) — TASK-24 -------------------------------------- */
+
+.account-danger {
+    border: 1px solid var(--bb-danger);
+    box-shadow: 0 1px 3px rgba(192, 57, 43, .12);
+}
+
+.account-danger .page-eyebrow {
+    color: var(--bb-danger);
+}
+
+.account-danger .section-title {
+    color: var(--bb-heading);
+}
+
+.account-danger__lead {
+    margin: 0;
+    color: var(--bb-heading);
+    font-size: 13.5px;
+    line-height: 1.55;
+}
+
+.account-danger__form {
+    margin-top: 14px;
+}
+
+.account-danger__actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 2px;
+}
+
+.account-danger__button {
+    border-color: var(--bb-danger);
+    background: var(--bb-danger);
+    color: #fff;
+}
+
+.account-danger__button:hover {
+    border-color: #A93226;
+    background: #A93226;
+    color: #fff;
+}
+
+.account-danger__state {
+    display: grid;
+    gap: 6px;
+    margin-top: 14px;
+    border: 1px dashed var(--bb-danger);
+    border-radius: var(--bb-radius);
+    background: #FFF9F8;
+    padding: 12px 14px;
+}
+
+.account-danger__state p {
+    margin: 0;
+    color: var(--bb-heading);
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+.account-deletion-dialog {
+    width: min(100% - 32px, 560px);
+}
+
+.account-deletion-dialog__list {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding-left: 18px;
+    color: var(--bb-heading);
+    font-size: 12.5px;
+    line-height: 1.55;
+}
+
+/* Página pública de confirmação ----------------------------------------- */
+
+.deletion-confirm {
+    display: grid;
+    gap: 14px;
+    text-align: center;
+}
+
+.deletion-confirm__icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto;
+    border: 1px solid var(--bb-border);
+    border-radius: 50%;
+    background: #FFF9F8;
+    color: var(--bb-danger);
+}
+
+.deletion-confirm .auth-title {
+    margin: 0;
+}
+
+.deletion-confirm .auth-subtitle {
+    margin: 0;
+}
+
+.deletion-confirm__box {
+    display: grid;
+    gap: 8px;
+    border: 1px solid var(--bb-border);
+    border-radius: var(--bb-radius);
+    background: #FBFBFE;
+    padding: 14px 16px;
+    text-align: left;
+}
+
+.deletion-confirm__box p {
+    margin: 0;
+    color: var(--bb-heading);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.deletion-confirm__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 16px;
+    margin: 4px 0 0;
+    font-size: 12px;
+}
+
+@media (max-width: 640px) {
+    .account-danger__actions .btn {
+        width: 100%;
+    }
+}
