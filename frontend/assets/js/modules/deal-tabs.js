@@ -191,56 +191,6 @@ const initTabs = (root) => {
     activate(initial, { updateHash: false });
 };
 
-const initHistory = (root) => {
-    const next = root.querySelector('[data-history-next]');
-    const list = root.querySelector('[data-history-list]');
-    const more = root.querySelector('[data-history-more]');
-
-    if (next === null || list === null || more === null) {
-        return;
-    }
-
-    next.addEventListener('click', async (event) => {
-        event.preventDefault();
-
-        if (next.dataset.loading === '1') {
-            return;
-        }
-
-        next.dataset.loading = '1';
-        next.setAttribute('aria-busy', 'true');
-
-        try {
-            const html = await readFragment(next.getAttribute('href') || '');
-            const fragment = document.createElement('ol');
-            fragment.innerHTML = html;
-            const items = [...fragment.children].filter((child) => child.matches('[data-history-item]'));
-
-            items.forEach((item) => list.appendChild(item));
-
-            if (items.length === 0) {
-                more.hidden = true;
-                return;
-            }
-
-            const proxima = Number.parseInt(next.getAttribute('data-pagina') || '1', 10) + 1;
-            const url = new URL(next.getAttribute('href') || '', window.location.href);
-            url.searchParams.set('pagina', String(proxima));
-            next.setAttribute('href', url.toString());
-            next.setAttribute('data-pagina', String(proxima));
-
-            if (items.length < 30) {
-                more.hidden = true;
-            }
-        } catch (error) {
-            more.hidden = true;
-        } finally {
-            next.dataset.loading = '0';
-            next.removeAttribute('aria-busy');
-        }
-    });
-};
-
 const initSlots = (root) => {
     root.querySelectorAll('[data-deal-slot][data-url]').forEach((slot) => {
         const url = slot.getAttribute('data-url') || '';
@@ -382,7 +332,6 @@ const initRoot = (root) => {
     root.dataset.dealReady = '1';
 
     initTabs(root);
-    initHistory(root);
     initSlots(root);
     initModalBehavior(root);
 };
