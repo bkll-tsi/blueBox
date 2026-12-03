@@ -20,7 +20,7 @@ use RuntimeException;
  */
 final class History
 {
-    private const TIPOS = ['criacao', 'etapa', 'edicao', 'interacao', 'tarefa', 'documento', 'proposta', 'pessoa', 'ganho', 'perda'];
+    private const TIPOS = ['criacao', 'etapa', 'edicao', 'interacao', 'tarefa', 'documento', 'proposta', 'pessoa', 'ganho', 'perda', 'execucao'];
 
     /**
      * @param array<string, mixed> $dados
