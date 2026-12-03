@@ -26,6 +26,29 @@ $ultimaInteracao = $detail->ultimaInteracao?->format('Y-m-d H:i:s');
 $valor = $admin
     ? ($neg->valorCentavos === null ? 'Sem valor' : Money::format($neg->valorCentavos))
     : null;
+
+$telefoneDigitos = preg_replace('/\D+/', '', (string) $detail->clienteTelefone) ?? '';
+$telefoneWhatsapp = $telefoneDigitos;
+
+if (strlen($telefoneDigitos) === 10 || strlen($telefoneDigitos) === 11) {
+    $telefoneWhatsapp = '55' . $telefoneDigitos;
+} elseif (strlen($telefoneDigitos) >= 12 && !str_starts_with($telefoneDigitos, '55')) {
+    $telefoneWhatsapp = '55' . $telefoneDigitos;
+}
+
+$primeiroNome = trim((string) ($neg->clienteNome ?? ''));
+$partesNome = $primeiroNome !== '' ? preg_split('/\s+/u', $primeiroNome) : [];
+$primeiroNome = is_array($partesNome) && isset($partesNome[0]) ? $partesNome[0] : '';
+$contextoServico = $neg->servicoNome !== null && $neg->servicoNome !== ''
+    ? ' em ' . $neg->servicoNome
+    : '';
+$mensagemWhatsapp = ($primeiroNome !== '' ? 'Olá, ' . $primeiroNome . '! Tudo bem?' : 'Olá! Tudo bem?')
+    . ' Sou consultor da Blue Box e estou entrando em contato sobre seu interesse'
+    . $contextoServico
+    . '. Podemos conversar rapidamente para entender sua necessidade e preparar uma proposta sob medida?';
+$whatsappUrl = $telefoneWhatsapp !== ''
+    ? 'https://wa.me/' . $telefoneWhatsapp . '?text=' . rawurlencode($mensagemWhatsapp)
+    : null;
 ?>
 <div class="deal-resumo">
     <h2 class="deal-summary-title">Resumo inteligente</h2>
@@ -58,7 +81,17 @@ $valor = $admin
                     <dt>Telefone</dt>
                     <dd>
                         <?php if ($detail->clienteTelefone !== null): ?>
-                            <a href="tel:<?= e(preg_replace('/\D+/', '', $detail->clienteTelefone) ?? '') ?>"><?= e($detail->clienteTelefone) ?></a>
+                            <?php if ($whatsappUrl !== null): ?>
+                                <a
+                                    href="<?= e($whatsappUrl) ?>"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    title="Enviar mensagem no WhatsApp"
+                                    aria-label="Enviar mensagem no WhatsApp para <?= e((string) $detail->clienteTelefone) ?>"
+                                ><?= e($detail->clienteTelefone) ?></a>
+                            <?php else: ?>
+                                <?= e($detail->clienteTelefone) ?>
+                            <?php endif; ?>
                         <?php else: ?>
                             Não informado
                         <?php endif; ?>
