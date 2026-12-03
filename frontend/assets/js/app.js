@@ -9,6 +9,7 @@ import { initInteractions } from './modules/interactions.js';
 import { initDealPersons } from './modules/deal-persons.js';
 import { initDealHistory } from './modules/deal-history.js';
 import { initDealOutcome } from './modules/deal-outcome.js';
+import { initDealStage } from './modules/deal-stage.js';
 
 /**
  * Bootstrap do app shell autenticado.
@@ -24,6 +25,7 @@ initInteractions();
 initDealPersons();
 initDealHistory();
 initDealOutcome();
+initDealStage();
 
 // Fecha o menu do usuário ao clicar fora dele.
 document.addEventListener('click', (event) => {

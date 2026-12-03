@@ -170,6 +170,12 @@ final class DealWriteController
             $this->notFound($request);
         }
 
+        $usuario = Auth::requireUser();
+
+        if (!PermissionService::can($usuario, 'negocio.mover')) {
+            $this->forbidden($request);
+        }
+
         $result = $this->service->moverEtapa(
             $negocioId,
             Auth::contaId(),

@@ -284,7 +284,7 @@
     flex: 1 1 0;
     min-width: 0;
     border-radius: 8px;
-    padding: 8px 10px;
+    padding: 0;
     font-size: 11px;
     font-weight: 600;
     line-height: 1.2;
@@ -292,6 +292,65 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.deal-step__form {
+    width: 100%;
+    margin: 0;
+}
+
+.deal-step__button,
+.deal-step__label {
+    display: block;
+    width: 100%;
+    padding: 8px 10px;
+    color: inherit;
+    font: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.deal-step__button {
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.deal-step__button:disabled {
+    cursor: default;
+}
+
+.deal-step__button:focus-visible {
+    outline: 2px solid var(--bb-primary);
+    outline-offset: -3px;
+    border-radius: 7px;
+}
+
+.deal-step.is-clickable:hover {
+    filter: brightness(.96);
+}
+
+.deal-steps__feedback {
+    margin: -8px 24px 8px;
+    border-radius: 6px;
+    background: #FFF7F6;
+    padding: 6px 9px;
+    color: var(--bb-danger);
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.deal-steps__feedback.is-success {
+    background: rgba(30, 132, 73, .1);
+    color: #1E8449;
+}
+
+.deal-steps__feedback[hidden] {
+    display: none;
 }
 
 .deal-step.is-past {

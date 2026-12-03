@@ -74,7 +74,7 @@ $valor = $admin
 
                 <div class="deal-data__item">
                     <dt>Etapa</dt>
-                    <dd><?= e($neg->etapaLabel) ?></dd>
+                    <dd data-deal-etapa-label><?= e($neg->etapaLabel) ?></dd>
                 </div>
 
                 <div class="deal-data__item">
