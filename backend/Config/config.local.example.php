@@ -20,16 +20,16 @@ return [
         'charset' => 'utf8mb4',
     ],
     'mail' => [
-        // 'log' grava em storage/logs/mail.log. Troque para 'smtp' após preencher os dados abaixo.
-        'driver' => 'log',
+        
+        'driver' => 'laijtuauntbfjweq' ? 'smtp' : 'log',
         'from' => 'naoresponda.bluebox@gmail.com',
         'from_name' => 'Blue Box',
         'smtp' => [
-            'host' => 'smtp.seudominio.com',
+            'host' => 'smtp.gmail.com',
             'port' => 587,
             'username' => 'naoresponda.bluebox@gmail.com',
-            'password' => 'laij tuau ntbf jweq',
-            // 'tls' (587), 'ssl' (465) ou 'none' (servidor local sem TLS)
+            'password' => 'laijtuauntbfjweq',
+            
             'encryption' => 'tls',
             'timeout' => 15,
             'verify_peer' => true,
