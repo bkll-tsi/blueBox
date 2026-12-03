@@ -9,6 +9,7 @@ use App\Core\Response;
 use App\Core\View;
 use App\DTO\DealDetail;
 use App\Repositories\NegocioDetalheRepository;
+use App\Services\CommentService;
 use App\Services\DealInsightService;
 use App\Services\PermissionService;
 use App\Support\Auth;
@@ -40,12 +41,16 @@ final class DealDetailController
 
     private DealInsightService $insights;
 
+    private CommentService $comentarios;
+
     public function __construct(
         ?NegocioDetalheRepository $repositorio = null,
-        ?DealInsightService $insights = null
+        ?DealInsightService $insights = null,
+        ?CommentService $comentarios = null
     ) {
         $this->repositorio = $repositorio ?? new NegocioDetalheRepository();
         $this->insights = $insights ?? new DealInsightService();
+        $this->comentarios = $comentarios ?? new CommentService();
     }
 
     public function show(Request $request, string $id): void
@@ -123,6 +128,8 @@ final class DealDetailController
         $historico = $this->repositorio->history($negocioId, $contaId, 31, 0);
         $historicoTemMais = count($historico) > 30;
         $historico = array_slice($historico, 0, 30);
+        $comentarios = $this->comentarios->listar($negocioId, $contaId);
+        $mencoes = $this->comentarios->mencionaveis($contaId, $usuario->id);
 
         $base = '/funil/negocios/' . $negocioId;
         $sufixoModal = $modal ? '&modal=1' : '';
@@ -136,6 +143,8 @@ final class DealDetailController
         }
 
         $tabBase = url($base);
+        $historicoTabUrl = $tabBase . '/historico/aba';
+        $comentariosUrl = $tabBase . '/comentarios';
         $asyncUrls = [
             'whatsapp' => $tabBase . '/whatsapp',
             'proposta' => $tabBase . '/proposta',
@@ -180,7 +189,11 @@ final class DealDetailController
             'historicoPagina' => 1,
             'historicoTemMais' => $historicoTemMais,
             'historicoUrl' => $tabBase . '/historico',
+            'historicoTabUrl' => $historicoTabUrl,
             'historicoModo' => 'completo',
+            'comentarios' => $comentarios,
+            'comentariosUrl' => $comentariosUrl,
+            'mencoes' => $mencoes,
             'tasksUrl' => $this->moduloDisponivel('deal-tasks.php') ? $tabBase . '/tarefas' : null,
             'actionsUrl' => $this->moduloDisponivel('deal-outcome.php') ? $tabBase . '/acoes' : null,
         ], 'app');
@@ -206,6 +219,37 @@ final class DealDetailController
         $historicoTemMais = $temMais;
         $historicoUrl = url('/funil/negocios/' . $negocioId . '/historico');
         $historicoModo = 'fragmento';
+
+        ob_start();
+        require BASE_PATH . '/frontend/components/deal/tabs/historico.php';
+        $html = (string) ob_get_clean();
+
+        Response::html($html, 200);
+    }
+
+    /**
+     * Fragmento completo da aba Histórico para atualização após comentar.
+     */
+    public function historyTab(Request $request, string $id): void
+    {
+        $negocioId = $this->id($id);
+        $usuario = Auth::requireUser();
+        $contaId = Auth::contaId();
+
+        if ($this->repositorio->find($negocioId, $contaId, false) === null) {
+            abort(404, 'Negócio não encontrado.');
+        }
+
+        $historico = $this->repositorio->history($negocioId, $contaId, 31, 0);
+        $historicoTemMais = count($historico) > 30;
+        $historicoItens = array_slice($historico, 0, 30);
+        $historicoPagina = 1;
+        $historicoUrl = url('/funil/negocios/' . $negocioId . '/historico');
+        $historicoTabUrl = url('/funil/negocios/' . $negocioId . '/historico/aba');
+        $historicoModo = 'completo';
+        $comentarios = $this->comentarios->listar($negocioId, $contaId);
+        $comentariosUrl = url('/funil/negocios/' . $negocioId . '/comentarios');
+        $mencoes = $this->comentarios->mencionaveis($contaId, $usuario->id);
 
         ob_start();
         require BASE_PATH . '/frontend/components/deal/tabs/historico.php';

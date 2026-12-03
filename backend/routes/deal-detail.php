@@ -17,3 +17,4 @@ $dealDetailLeitura = ['session', 'auth', 'trial'];
 
 $router->get('/funil/negocios/{id}', [DealDetailController::class, 'show'], $dealDetailLeitura);
 $router->get('/funil/negocios/{id}/historico', [DealDetailController::class, 'history'], $dealDetailLeitura);
+$router->get('/funil/negocios/{id}/historico/aba', [DealDetailController::class, 'historyTab'], $dealDetailLeitura);
