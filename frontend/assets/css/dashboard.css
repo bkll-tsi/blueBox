@@ -1,0 +1,228 @@
+/* Painel de gestão (TASK-20) */
+
+.dashboard-kpis .kpi-card__label {
+    font-size: 11px;
+}
+
+.dashboard-kpis .kpi-card__value {
+    font-size: 24px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 16px;
+    align-items: start;
+    margin-bottom: 24px;
+}
+
+.dashboard-card {
+    min-width: 0;
+}
+
+.dashboard-card__head {
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.dashboard-card__meta {
+    color: var(--bb-primary);
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.dashboard-activities {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dashboard-activity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 58px;
+    padding: 10px 0;
+    border-top: 1px solid var(--bb-border);
+}
+
+.dashboard-activity__icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--bb-primary);
+    color: #FFFFFF;
+}
+
+.dashboard-activity__icon--negocio {
+    background: var(--bb-sky);
+    color: var(--bb-primary);
+}
+
+.dashboard-activity__icon .icon {
+    width: 17px;
+    height: 17px;
+}
+
+.dashboard-activity__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+}
+
+.dashboard-activity__body:hover .dashboard-activity__title {
+    color: var(--bb-primary);
+    text-decoration: underline;
+}
+
+.dashboard-activity__title {
+    overflow: hidden;
+    color: var(--bb-navy);
+    font-size: 12.5px;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dashboard-activity__context {
+    overflow: hidden;
+    color: var(--bb-muted);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dashboard-activity__time {
+    flex: 0 0 auto;
+    color: var(--bb-primary);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.dashboard-activity__badge {
+    flex: 0 0 auto;
+    background: #FDF3F2;
+    color: var(--bb-danger);
+}
+
+.dashboard-card--intel .empty-state {
+    padding-top: 8px;
+}
+
+.dashboard-intel {
+    display: grid;
+}
+
+.dashboard-intel__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1px 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--bb-border);
+    color: inherit;
+    text-decoration: none;
+}
+
+.dashboard-intel__row:hover .dashboard-intel__label {
+    color: var(--bb-primary);
+}
+
+.dashboard-intel__label {
+    color: var(--bb-muted);
+    font-size: 12px;
+}
+
+.dashboard-intel__value {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    color: var(--bb-navy);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.dashboard-intel__hint {
+    color: var(--bb-muted);
+    font-size: 10.5px;
+}
+
+.dashboard-intel__group {
+    padding-top: 14px;
+    border-top: 1px solid var(--bb-border);
+}
+
+.dashboard-intel__group-title {
+    margin: 0;
+    color: var(--bb-heading);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.dashboard-intel__group-hint {
+    margin: 2px 0 6px;
+    color: var(--bb-muted);
+    font-size: 10.5px;
+}
+
+.dashboard-intel__empty {
+    margin: 8px 0 0;
+    color: var(--bb-muted);
+    font-size: 11.5px;
+}
+
+.dashboard-reasons {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dashboard-reasons__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    border-top: 1px solid var(--bb-border);
+    color: var(--bb-muted);
+    font-size: 12px;
+}
+
+.dashboard-reasons__item strong {
+    color: var(--bb-navy);
+    font-size: 12px;
+}
+
+.dashboard-intel__link {
+    display: inline-block;
+    margin-top: 10px;
+    color: var(--bb-primary);
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.dashboard-intel__link:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 1100px) {
+    .dashboard-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 767px) {
+    .dashboard-activity {
+        flex-wrap: wrap;
+    }
+
+    .dashboard-activity__body {
+        flex-basis: calc(100% - 120px);
+    }
+}

@@ -2,21 +2,11 @@
 
 declare(strict_types=1);
 
-use App\Core\View;
-use App\Support\Auth;
-
-/** @var \App\Core\Router $router */
-
-/*
- * Rotas provisórias da área autenticada.
- * Existem para fechar o fluxo de login/sessão e serão substituídas pelo
- * painel definitivo nas próximas entregas.
+/**
+ * Rotas genéricas da base (Etapa 0).
+ *
+ * As rotas de cada domínio vivem no arquivo da tarefa dona em backend/routes/,
+ * para evitar que uma tarefa futura seja sombreada por uma rota provisória.
+ *
+ * @var \App\Core\Router $router
  */
-
-$router->get('/painel', static function (): void {
-    View::render('painel', [
-        'pageTitle' => 'Painel — Blue Box',
-        'usuario' => Auth::requireUser(),
-    ], 'auth');
-}, ['session', 'auth', 'trial']);
-
