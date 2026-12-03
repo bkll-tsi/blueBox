@@ -28,6 +28,7 @@ final class Navigation
             ['key' => 'clientes', 'label' => 'Clientes', 'path' => '/clientes', 'icon' => 'nav-clientes', 'route' => 'clients.php'],
             ['key' => 'servicos', 'label' => 'Catálogo de serviços', 'path' => '/servicos', 'icon' => 'nav-servicos', 'route' => 'services.php'],
             ['key' => 'execucoes', 'label' => 'Serviços em execução', 'path' => '/servicos/execucao', 'icon' => 'nav-execucoes', 'route' => 'executions.php'],
+            ['key' => 'agenda', 'label' => 'Agenda', 'path' => '/agenda', 'icon' => 'calendar', 'route' => 'agenda.php'],
             ['key' => 'relatorios', 'label' => 'Relatórios', 'path' => '/relatorios', 'icon' => 'nav-relatorios', 'route' => 'reports.php'],
         ];
     }
