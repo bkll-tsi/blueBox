@@ -22,13 +22,13 @@ return [
     'mail' => [
         // 'log' grava em storage/logs/mail.log. Troque para 'smtp' após preencher os dados abaixo.
         'driver' => 'log',
-        'from' => 'no-reply@seudominio.com',
+        'from' => 'naoresponda.bluebox@gmail.com',
         'from_name' => 'Blue Box',
         'smtp' => [
             'host' => 'smtp.seudominio.com',
             'port' => 587,
-            'username' => 'usuario@seudominio.com',
-            'password' => 'sua-senha-ou-app-password',
+            'username' => 'naoresponda.bluebox@gmail.com',
+            'password' => 'laij tuau ntbf jweq',
             // 'tls' (587), 'ssl' (465) ou 'none' (servidor local sem TLS)
             'encryption' => 'tls',
             'timeout' => 15,
