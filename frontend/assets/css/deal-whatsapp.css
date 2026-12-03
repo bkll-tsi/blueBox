@@ -1,0 +1,395 @@
+/* Histórico manual de WhatsApp do negócio (TASK-16) — frame 03b. */
+
+.deal-whatsapp {
+    display: grid;
+    gap: 0;
+}
+
+.deal-whatsapp[hidden],
+.deal-whatsapp [hidden] {
+    display: none !important;
+}
+
+.deal-whatsapp__locked {
+    position: relative;
+}
+
+.deal-whatsapp__development {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    border-radius: 8px;
+    background: var(--bb-sky);
+    padding: 16px;
+    color: var(--bb-heading);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.45;
+    text-align: center;
+}
+
+/* Cabeçalho do contato ----------------------------------------------------- */
+
+.deal-whatsapp__contact {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+}
+
+.deal-whatsapp__contact-avatar {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--bb-sky);
+    color: var(--bb-heading);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.deal-whatsapp__contact-who {
+    min-width: 0;
+}
+
+.deal-whatsapp__contact-name {
+    margin: 0;
+    color: var(--bb-heading);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.deal-whatsapp__contact-meta {
+    margin: 1px 0 0;
+    color: var(--bb-muted);
+    font-size: 11px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.deal-whatsapp__contact-tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 19px;
+    margin-left: auto;
+    border-radius: 6px;
+    background: var(--bb-sky);
+    padding: 2px 8px;
+    color: var(--bb-heading);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+/* Painel do histórico ------------------------------------------------------ */
+
+.deal-whatsapp__panel {
+    display: flex;
+    flex-direction: column;
+    height: 260px;
+    overflow-y: auto;
+    border-radius: 12px;
+    background: var(--bb-bg);
+    padding: 12px;
+}
+
+.deal-whatsapp__timeline {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.deal-whatsapp__item {
+    display: block;
+}
+
+.deal-whatsapp__entry {
+    border: 1px solid var(--bb-border);
+    border-radius: 12px;
+    background: #fff;
+    padding: 8px 10px;
+}
+
+.deal-whatsapp__resumo {
+    margin: 0;
+    color: var(--bb-navy);
+    font-size: 12px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.deal-whatsapp__entry-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px 8px;
+    margin-top: 3px;
+}
+
+.deal-whatsapp__author {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--bb-muted);
+    font-size: 9px;
+    line-height: 1.3;
+}
+
+.deal-whatsapp__author-avatar {
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--bb-sky);
+    color: var(--bb-heading);
+    font-size: 7px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.deal-whatsapp__date {
+    color: rgba(7, 17, 62, .7);
+    font-size: 9px;
+    line-height: 1.3;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.deal-whatsapp__empty {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 8px;
+    height: 100%;
+    text-align: center;
+}
+
+.deal-whatsapp__empty p {
+    margin: 0;
+    color: var(--bb-muted);
+    font-size: 11.5px;
+    line-height: 1.45;
+}
+
+.deal-whatsapp__more {
+    display: flex;
+    justify-content: center;
+    padding-top: 8px;
+}
+
+.deal-whatsapp__more-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 26px;
+    border: 1px solid var(--bb-border);
+    border-radius: 8px;
+    background: #fff;
+    padding: 3px 12px;
+    color: var(--bb-primary);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+}
+
+.deal-whatsapp__more-link:hover {
+    border-color: var(--bb-primary);
+}
+
+.deal-whatsapp__more-link[aria-busy="true"] {
+    opacity: .65;
+    cursor: wait;
+}
+
+.deal-whatsapp__more-link.is-disabled {
+    opacity: .65;
+    pointer-events: none;
+}
+
+/* Formulário / compositor -------------------------------------------------- */
+
+.deal-whatsapp__form {
+    display: grid;
+    gap: 6px;
+    padding-top: 2px;
+}
+
+.deal-whatsapp__quick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 0;
+}
+
+.deal-whatsapp__quick-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--bb-sky);
+    padding: 4px 10px;
+    color: var(--bb-heading);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.deal-whatsapp__quick-chip:hover {
+    background: #B9D8FD;
+}
+
+.deal-whatsapp__quick-chip:focus-visible {
+    outline: 2px solid var(--bb-primary);
+    outline-offset: 2px;
+}
+
+.deal-whatsapp__quick-chip:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+.deal-whatsapp__quick-chip:disabled:hover {
+    background: var(--bb-sky);
+}
+
+.deal-whatsapp__compose {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.deal-whatsapp__compose-field {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.deal-whatsapp__compose textarea {
+    display: block;
+    width: 100%;
+    min-height: 40px;
+    max-height: 120px;
+    resize: vertical;
+    border: 1px solid var(--bb-border);
+    border-radius: 8px;
+    background: var(--bb-bg);
+    padding: 7px 12px;
+    color: var(--bb-heading);
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.deal-whatsapp__compose textarea:focus {
+    border-color: var(--bb-primary);
+    outline: 2px solid rgba(78, 85, 185, .18);
+    outline-offset: 1px;
+}
+
+.deal-whatsapp__compose textarea:disabled {
+    opacity: .75;
+    cursor: not-allowed;
+}
+
+.deal-whatsapp__compose textarea[aria-invalid="true"],
+.deal-whatsapp__date-chip input[aria-invalid="true"] {
+    border-color: var(--bb-danger);
+}
+
+.deal-whatsapp__submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-height: 40px;
+    border: 1px solid var(--bb-primary);
+    border-radius: 8px;
+    background: var(--bb-primary);
+    padding: 0 14px;
+    color: #fff;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.deal-whatsapp__submit:hover {
+    background: var(--bb-primary-hover);
+}
+
+.deal-whatsapp__submit:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+.deal-whatsapp__error {
+    margin: 0;
+    color: var(--bb-danger);
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.deal-whatsapp__feedback {
+    margin: 0;
+    color: var(--bb-danger);
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.deal-whatsapp__success {
+    border: 1px solid #B7E4D0;
+    border-radius: 8px;
+    background: #ECFAF3;
+    padding: 7px 10px;
+    color: var(--bb-success);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.deal-whatsapp__success.is-error {
+    border-color: #E8BDB8;
+    background: #FBE3E1;
+    color: #9B2C22;
+}
+
+@media (max-width: 700px) {
+    .deal-whatsapp__contact {
+        align-items: flex-start;
+    }
+
+    .deal-whatsapp__contact-tag {
+        white-space: normal;
+        text-align: right;
+    }
+
+    .deal-whatsapp__compose {
+        flex-direction: column;
+    }
+
+    .deal-whatsapp__submit {
+        width: 100%;
+    }
+}
