@@ -10,6 +10,24 @@
     display: none;
 }
 
+.deal-footer--outcome {
+    border-top: 1px solid var(--bb-border);
+    background: var(--bb-surface);
+}
+
+.deal-footer--outcome:empty {
+    display: none;
+}
+
+.deal-footer--outcome .deal-slot {
+    display: block;
+    width: 100%;
+}
+
+.deal-actions-fixed:empty {
+    display: none;
+}
+
 .deal-outcome {
     display: grid;
     flex: 1 1 auto;
