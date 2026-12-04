@@ -128,7 +128,7 @@ $etapaIndice = $etapaIndice === false ? 0 : (int) $etapaIndice;
                 <?php endif; ?>
 
                 <a class="deal-close" href="<?= e($voltarUrl) ?>" data-deal-close aria-label="Fechar detalhe">
-                    <span aria-hidden="true">&times;</span>
+                    <img class="icon-x" src="<?= e(asset('icons/x.png')) ?>" alt="" width="16" height="16">
                 </a>
             </div>
         </header>
@@ -220,16 +220,6 @@ $etapaIndice = $etapaIndice === false ? 0 : (int) $etapaIndice;
                 <?= $abaAtiva === 'resumo' ? '' : 'hidden' ?>
             >
                 <?php require BASE_PATH . '/frontend/components/deal/tabs/resumo.php'; ?>
-
-                <?php if ($actionsUrl !== null): ?>
-                    <div
-                        class="deal-actions-top"
-                        id="deal-actions"
-                        data-deal-slot="actions"
-                        data-url="<?= e($actionsUrl) ?>"
-                        aria-live="polite"
-                    ></div>
-                <?php endif; ?>
             </section>
 
             <?php
@@ -272,5 +262,17 @@ $etapaIndice = $etapaIndice === false ? 0 : (int) $etapaIndice;
                 <?php require BASE_PATH . '/frontend/components/deal/tabs/historico.php'; ?>
             </section>
         </div>
+
+        <?php if ($actionsUrl !== null): ?>
+            <div class="deal-footer deal-footer--outcome" hidden>
+                <div
+                    class="deal-slot deal-actions-fixed"
+                    id="deal-actions"
+                    data-deal-slot="actions"
+                    data-url="<?= e($actionsUrl) ?>"
+                    aria-live="polite"
+                ></div>
+            </div>
+        <?php endif; ?>
     </div>
 </div>

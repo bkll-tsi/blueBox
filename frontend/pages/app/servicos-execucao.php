@@ -383,7 +383,7 @@ $renderKpi = static function (string $label, string $value, string $icon): void 
                         </p>
                     </div>
                     <button class="executions-dialog__close" type="button" data-execution-close aria-label="Fechar">
-                        <span aria-hidden="true">&times;</span>
+                        <img class="icon-x" src="<?= e(asset('icons/x.png')) ?>" alt="" width="16" height="16">
                     </button>
                 </div>
 

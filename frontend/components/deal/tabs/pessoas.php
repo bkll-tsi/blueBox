@@ -152,7 +152,7 @@ $emailDuplicado = static function (Pessoa $pessoa) use ($emails): bool {
                             data-person-action="<?= e($pessoasUrl . '/' . $pessoa->id . '/excluir') ?>"
                             aria-label="Excluir contato <?= e($pessoa->nome) ?>"
                             title="Excluir contato"
-                        ><span aria-hidden="true">&times;</span></button>
+                        ><img class="icon-x" src="<?= e(asset('icons/x.png')) ?>" alt="" width="16" height="16"></button>
                     <?php endif; ?>
                 </li>
             <?php endforeach; ?>
@@ -170,7 +170,7 @@ $emailDuplicado = static function (Pessoa $pessoa) use ($emails): bool {
             <header class="deal-persons__dialog-head">
                 <h2 class="deal-persons__dialog-title" id="person-dialog-title">Novo contato</h2>
                 <button class="deal-persons__dialog-close" type="button" data-person-close aria-label="Fechar">
-                    <span aria-hidden="true">&times;</span>
+                    <img class="icon-x" src="<?= e(asset('icons/x.png')) ?>" alt="" width="16" height="16">
                 </button>
             </header>
 
@@ -275,7 +275,7 @@ $emailDuplicado = static function (Pessoa $pessoa) use ($emails): bool {
             <header class="deal-persons__dialog-head">
                 <h2 class="deal-persons__dialog-title" id="person-delete-title">Excluir contato</h2>
                 <button class="deal-persons__dialog-close" type="button" data-person-delete-close aria-label="Fechar">
-                    <span aria-hidden="true">&times;</span>
+                    <img class="icon-x" src="<?= e(asset('icons/x.png')) ?>" alt="" width="16" height="16">
                 </button>
             </header>
 

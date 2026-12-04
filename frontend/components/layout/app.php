@@ -25,6 +25,15 @@ if ($usuario !== null) {
 $nomeCompleto = $usuario !== null ? trim($usuario->nome . ' ' . $usuario->sobrenome) : '';
 $conta = $usuario?->conta;
 $statusLabel = $conta !== null ? Navigation::contaStatusLabel($conta->statusConta->value) : 'Conta';
+
+$notificacoes = [];
+$notificacoesNaoLidas = 0;
+
+if ($usuario instanceof \App\Models\Usuario) {
+    $notificacaoService = new \App\Services\NotificacaoService();
+    $notificacoes = $notificacaoService->recentes($usuario->id, $usuario->contaId);
+    $notificacoesNaoLidas = $notificacaoService->contarNaoLidas($usuario->id, $usuario->contaId);
+}
 ?>
 <!doctype html>
 <html lang="pt-BR">

@@ -11,6 +11,8 @@ import { initDealHistory } from './modules/deal-history.js';
 import { initDealOutcome } from './modules/deal-outcome.js';
 import { initDealStage } from './modules/deal-stage.js';
 import { initReports } from './modules/reports.js';
+import { initCityUf } from './modules/city-uf.js';
+import { initNotifications } from './modules/notifications.js';
 
 /**
  * Bootstrap do app shell autenticado.
@@ -28,6 +30,8 @@ initDealHistory();
 initDealOutcome();
 initDealStage();
 initReports();
+initCityUf();
+initNotifications();
 
 // Fecha o menu do usuário ao clicar fora dele.
 document.addEventListener('click', (event) => {

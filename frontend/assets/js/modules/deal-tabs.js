@@ -206,10 +206,22 @@ const initSlots = (root) => {
             .then((html) => {
                 slot.innerHTML = html;
                 slot.dataset.loaded = '1';
+
+                const footer = slot.closest('.deal-footer--outcome');
+
+                if (footer instanceof HTMLElement) {
+                    footer.hidden = false;
+                }
             })
             .catch(() => {
                 slot.hidden = true;
                 slot.innerHTML = '';
+
+                const footer = slot.closest('.deal-footer--outcome');
+
+                if (footer instanceof HTMLElement) {
+                    footer.hidden = true;
+                }
             })
             .finally(() => {
                 slot.removeAttribute('aria-busy');
@@ -238,7 +250,10 @@ const closeModalRoot = (root) => {
     }
 
     const back = root.querySelector('[data-deal-back]');
-    const fallback = back instanceof HTMLAnchorElement ? back.href : '/funil';
+    const close = root.querySelector('[data-deal-close]');
+    const fallback = back instanceof HTMLAnchorElement
+        ? back.href
+        : (close instanceof HTMLAnchorElement ? close.href : '/funil');
 
     if (root.getAttribute('data-modal') === '1') {
         window.location.assign(fallback);

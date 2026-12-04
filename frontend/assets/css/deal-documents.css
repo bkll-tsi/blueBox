@@ -126,6 +126,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    min-width: 0;
     border: 1px solid var(--bb-border);
     border-radius: var(--bb-radius);
     background: #fff;
@@ -136,6 +137,7 @@
 }
 
 .deal-documents__selected-name {
+    flex: 1 1 auto;
     overflow: hidden;
     min-width: 0;
     text-overflow: ellipsis;
@@ -455,6 +457,7 @@
 .deal-documents__dialog {
     width: min(420px, calc(100vw - 32px));
     max-height: calc(100vh - 32px);
+    overflow-x: hidden;
     overflow-y: auto;
     border: 1px solid var(--bb-border);
     border-radius: var(--bb-radius-lg);
@@ -473,6 +476,7 @@
 
 .deal-documents__dialog-form {
     display: grid;
+    min-width: 0;
 }
 
 .deal-documents__dialog-head {
@@ -529,9 +533,14 @@
 .deal-documents__dialog-body {
     display: grid;
     gap: 10px;
+    min-width: 0;
     padding: 16px 20px;
     font-size: 12px;
     line-height: 1.45;
+}
+
+.deal-documents__dialog-body > * {
+    min-width: 0;
 }
 
 .deal-documents__dialog--upload .deal-documents__dialog-body {

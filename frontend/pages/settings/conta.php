@@ -247,46 +247,20 @@ $linkContratacao = 'mailto:comercial@bluebox.com.br?subject=' . $assuntoContrata
                         <?php endif; ?>
                     </div>
 
-                    <div class="form-grid form-grid--city">
-                        <div class="field<?= has_error($errors, 'cidade') ? ' field--error' : '' ?>">
-                            <label for="account-cidade">Cidade</label>
-                            <input
-                                id="account-cidade"
-                                name="cidade"
-                                type="text"
-                                value="<?= e($form['cidade'] ?? '') ?>"
-                                maxlength="120"
-                                autocomplete="address-level2"
-                                required
-                                <?= $somenteLeitura ? 'disabled' : '' ?>
-                                <?= has_error($errors, 'cidade') ? 'aria-invalid="true" aria-describedby="account-cidade-erro"' : '' ?>
-                            >
-                            <?php if (has_error($errors, 'cidade')): ?>
-                                <p class="field__error" id="account-cidade-erro"><?= e(error_for($errors, 'cidade')) ?></p>
-                            <?php endif; ?>
-                        </div>
-
-                        <div class="field<?= has_error($errors, 'uf') ? ' field--error' : '' ?>">
-                            <label for="account-uf">UF</label>
-                            <select
-                                id="account-uf"
-                                name="uf"
-                                required
-                                <?= $somenteLeitura ? 'disabled' : '' ?>
-                                <?= has_error($errors, 'uf') ? 'aria-invalid="true" aria-describedby="account-uf-erro"' : '' ?>
-                            >
-                                <option value="">—</option>
-                                <?php foreach (Enums::ufs() as $uf): ?>
-                                    <option value="<?= e($uf) ?>" <?= ($form['uf'] ?? '') === $uf ? 'selected' : '' ?>>
-                                        <?= e($uf) ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
-                            <?php if (has_error($errors, 'uf')): ?>
-                                <p class="field__error" id="account-uf-erro"><?= e(error_for($errors, 'uf')) ?></p>
-                            <?php endif; ?>
-                        </div>
-                    </div>
+                    <?php
+                    $cidadeId = 'account-cidade';
+                    $cidadeNome = 'cidade';
+                    $cidadeValor = (string) ($form['cidade'] ?? '');
+                    $ufId = 'account-uf';
+                    $ufNome = 'uf';
+                    $ufValor = (string) ($form['uf'] ?? '');
+                    $cidadeErro = has_error($errors, 'cidade') ? error_for($errors, 'cidade') : '';
+                    $ufErro = has_error($errors, 'uf') ? error_for($errors, 'uf') : '';
+                    $desabilitado = $somenteLeitura;
+                    $mostrarUf = true;
+                    $ocuparLinhaInteira = true;
+                    require BASE_PATH . '/frontend/components/ui/city-uf.php';
+                    ?>
 
                     <?php if ($somenteLeitura): ?>
                         <p class="account-notice" role="status">
@@ -406,7 +380,7 @@ $linkContratacao = 'mailto:comercial@bluebox.com.br?subject=' . $assuntoContrata
                     <h2 id="account-porte-dialog-titulo" class="account-dialog__title">Alterar porte</h2>
                 </div>
                 <button class="account-dialog__close" type="button" data-porte-close aria-label="Fechar">
-                    <span aria-hidden="true">×</span>
+                    <img class="icon-x" src="<?= e(asset('icons/x.png')) ?>" alt="" width="16" height="16">
                 </button>
             </div>
 

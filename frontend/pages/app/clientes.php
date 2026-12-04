@@ -152,36 +152,7 @@ $acaoExclusao = $confirmando !== null
         <div class="alert alert--warning" role="alert"><?= e((string) $errors['pagina']) ?></div>
     <?php endif; ?>
 
-    <section class="clients-toolbar" aria-label="Busca e filtros de clientes">
-        <form class="clients-search" method="get" action="<?= e(url('/clientes')) ?>" role="search">
-            <label class="sr-only" for="clientes-busca">Buscar clientes</label>
-            <span class="clients-search__icon" aria-hidden="true">
-                <?php $icon = 'search'; require BASE_PATH . '/frontend/components/ui/icon.php'; ?>
-            </span>
-            <input
-                id="clientes-busca"
-                class="clients-search__input"
-                type="search"
-                name="busca"
-                value="<?= e($filtros['busca']) ?>"
-                placeholder="Buscar por nome, e-mail, telefone ou cidade"
-                autocomplete="off"
-                data-client-search
-            >
-            <?php foreach (['nome', 'email', 'telefone', 'cidade'] as $campoFiltro): ?>
-                <?php if ($filtros[$campoFiltro] !== ''): ?>
-                    <input type="hidden" name="<?= e($campoFiltro) ?>" value="<?= e($filtros[$campoFiltro]) ?>">
-                <?php endif; ?>
-            <?php endforeach; ?>
-            <?php if ($ordem !== 'nome'): ?>
-                <input type="hidden" name="ordem" value="<?= e($ordem) ?>">
-            <?php endif; ?>
-            <?php if ($direcao !== 'asc'): ?>
-                <input type="hidden" name="dir" value="<?= e($direcao) ?>">
-            <?php endif; ?>
-            <button class="btn btn--ghost clients-search__submit" type="submit">Buscar</button>
-        </form>
-
+    <section class="clients-toolbar" aria-label="Filtros de clientes">
         <details class="clients-filters"<?= $temFiltros ? ' open' : '' ?>>
             <summary class="clients-filters__summary">
                 <span>Filtros</span>
@@ -210,10 +181,20 @@ $acaoExclusao = $confirmando !== null
                     <input id="filtro-telefone" name="telefone" type="tel" value="<?= e($filtros['telefone']) ?>" maxlength="20" data-mask="telefone" autocomplete="off">
                 </div>
 
-                <div class="field">
-                    <label for="filtro-cidade">Cidade</label>
-                    <input id="filtro-cidade" name="cidade" type="text" value="<?= e($filtros['cidade']) ?>" maxlength="120" autocomplete="off">
-                </div>
+                <?php
+                $cidadeId = 'filtro-cidade';
+                $cidadeNome = 'cidade';
+                $cidadeValor = $filtros['cidade'];
+                $ufId = 'filtro-uf';
+                $ufNome = 'uf';
+                $ufValor = '';
+                $cidadeErro = '';
+                $ufErro = '';
+                $desabilitado = false;
+                $mostrarUf = false;
+                $ocuparLinhaInteira = false;
+                require BASE_PATH . '/frontend/components/ui/city-uf.php';
+                ?>
 
                 <div class="field">
                     <label for="filtro-ordem">Ordenar por</label>
@@ -389,7 +370,7 @@ $acaoExclusao = $confirmando !== null
                 <div class="clients-dialog__head">
                     <h2 class="clients-dialog__title" id="clientes-dialog-titulo" data-client-dialog-title><?= e($tituloModal) ?></h2>
                     <button class="clients-dialog__close" type="button" data-client-close aria-label="Fechar">
-                        <span aria-hidden="true">&times;</span>
+                        <img class="icon-x" src="<?= e(asset('icons/x.png')) ?>" alt="" width="16" height="16">
                     </button>
                 </div>
 
@@ -467,38 +448,20 @@ $acaoExclusao = $confirmando !== null
                         <?php endif; ?>
                     </div>
 
-                    <div class="field<?= $invalido('cidade') ? ' field--error' : '' ?>">
-                        <label for="cliente-cidade">Cidade</label>
-                        <input
-                            id="cliente-cidade"
-                            name="cidade"
-                            type="text"
-                            value="<?= e($valor('cidade')) ?>"
-                            maxlength="120"
-                            autocomplete="address-level2"
-                            <?= $invalido('cidade') ? 'aria-invalid="true" aria-describedby="cliente-cidade-error"' : '' ?>
-                        >
-                        <?php if ($invalido('cidade')): ?>
-                            <p class="field__error" id="cliente-cidade-error"><?= e($erro('cidade')) ?></p>
-                        <?php endif; ?>
-                    </div>
-
-                    <div class="field<?= $invalido('uf') ? ' field--error' : '' ?>">
-                        <label for="cliente-uf">UF</label>
-                        <input
-                            id="cliente-uf"
-                            name="uf"
-                            type="text"
-                            value="<?= e($valor('uf')) ?>"
-                            maxlength="2"
-                            autocomplete="address-level1"
-                            placeholder="SP"
-                            <?= $invalido('uf') ? 'aria-invalid="true" aria-describedby="cliente-uf-error"' : '' ?>
-                        >
-                        <?php if ($invalido('uf')): ?>
-                            <p class="field__error" id="cliente-uf-error"><?= e($erro('uf')) ?></p>
-                        <?php endif; ?>
-                    </div>
+                    <?php
+                    $cidadeId = 'cliente-cidade';
+                    $cidadeNome = 'cidade';
+                    $cidadeValor = $valor('cidade');
+                    $ufId = 'cliente-uf';
+                    $ufNome = 'uf';
+                    $ufValor = $valor('uf');
+                    $cidadeErro = $invalido('cidade') ? $erro('cidade') : '';
+                    $ufErro = $invalido('uf') ? $erro('uf') : '';
+                    $desabilitado = false;
+                    $mostrarUf = true;
+                    $ocuparLinhaInteira = true;
+                    require BASE_PATH . '/frontend/components/ui/city-uf.php';
+                    ?>
 
                     <div class="field clients-field--wide<?= $invalido('observacoes') ? ' field--error' : '' ?>">
                         <label for="cliente-observacoes">Observações</label>
@@ -538,7 +501,7 @@ $acaoExclusao = $confirmando !== null
                 <div class="clients-dialog__head">
                     <h2 class="clients-dialog__title" id="clientes-excluir-titulo">Excluir cliente</h2>
                     <button class="clients-dialog__close" type="button" data-delete-close aria-label="Fechar">
-                        <span aria-hidden="true">&times;</span>
+                        <img class="icon-x" src="<?= e(asset('icons/x.png')) ?>" alt="" width="16" height="16">
                     </button>
                 </div>
 

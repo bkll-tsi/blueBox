@@ -266,7 +266,7 @@ $hojeNoMes = $agenda['dia'] === $hoje;
         <aside class="panel-card agenda-panel" aria-labelledby="agenda-panel-titulo" data-agenda-panel>
             <div class="section-head agenda-panel__head">
                 <h2 class="section-title" id="agenda-panel-titulo">Detalhes do dia</h2>
-                <button class="agenda-panel__close" type="button" aria-label="Fechar detalhe do dia" data-agenda-panel-close hidden>×</button>
+                <button class="agenda-panel__close" type="button" aria-label="Fechar detalhe do dia" data-agenda-panel-close hidden><img class="icon-x" src="<?= e(asset('icons/x.png')) ?>" alt="" width="16" height="16"></button>
             </div>
 
             <p class="agenda-panel__date" data-agenda-panel-date><?= e($agenda['dia_label']) ?></p>

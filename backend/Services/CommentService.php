@@ -43,14 +43,18 @@ final class CommentService
 
     private NegocioRepository $negocios;
 
+    private NotificacaoService $notificacoes;
+
     public function __construct(
         ?PDO $pdo = null,
         ?ComentarioRepository $comentarios = null,
-        ?NegocioRepository $negocios = null
+        ?NegocioRepository $negocios = null,
+        ?NotificacaoService $notificacoes = null
     ) {
         $this->pdo = $pdo ?? Database::pdo();
         $this->comentarios = $comentarios ?? new ComentarioRepository($this->pdo);
         $this->negocios = $negocios ?? new NegocioRepository($this->pdo);
+        $this->notificacoes = $notificacoes ?? new NotificacaoService();
     }
 
     /**
@@ -95,7 +99,9 @@ final class CommentService
             return $this->falha('not_found', self::MSG_NEGOCIO_NAO_ENCONTRADO);
         }
 
-        if ($this->negocios->find($negocioId, $contaId, false, false) === null) {
+        $negocio = $this->negocios->find($negocioId, $contaId, false, false);
+
+        if ($negocio === null) {
             return $this->falha('not_found', self::MSG_NEGOCIO_NAO_ENCONTRADO);
         }
 
@@ -131,6 +137,13 @@ final class CommentService
             'conta_id' => $contaId,
             'usuario_id' => $ator->id,
         ]);
+
+        $idsPermitidos = array_map(
+            static fn (Usuario $usuario): int => $usuario->id,
+            $this->mencionaveis($contaId, $ator->id)
+        );
+
+        $this->notificacoes->notificarMencoes($comentario, $negocio, $ator, $idsPermitidos);
 
         return [
             'ok' => true,
@@ -192,6 +205,17 @@ final class CommentService
             'conta_id' => $contaId,
             'usuario_id' => $ator->id,
         ]);
+
+        $negocio = $this->negocios->find($negocioId, $contaId, false, false);
+
+        if ($negocio !== null) {
+            $idsPermitidos = array_map(
+                static fn (Usuario $usuario): int => $usuario->id,
+                $this->mencionaveis($contaId, $ator->id)
+            );
+
+            $this->notificacoes->notificarMencoes($atualizado, $negocio, $ator, $idsPermitidos);
+        }
 
         return [
             'ok' => true,

@@ -499,7 +499,7 @@ $tonsEtapa = [
 
                 <div class="clients-dialog__head">
                     <h2 class="clients-dialog__title" id="funnel-dialog-titulo" data-deal-dialog-title><?= e($tituloModal) ?></h2>
-                    <button class="clients-dialog__close" type="button" data-close-deal aria-label="Fechar">&times;</button>
+                    <button class="clients-dialog__close" type="button" data-close-deal aria-label="Fechar"><img class="icon-x" src="<?= e(asset('icons/x.png')) ?>" alt="" width="16" height="16"></button>
                 </div>
 
                 <?php if ($erroGeral !== ''): ?>
@@ -717,7 +717,7 @@ $tonsEtapa = [
 
                 <div class="clients-dialog__head">
                     <h2 class="clients-dialog__title" id="funnel-excluir-titulo">Excluir negócio</h2>
-                    <button class="clients-dialog__close" type="button" data-close-delete aria-label="Fechar">&times;</button>
+                    <button class="clients-dialog__close" type="button" data-close-delete aria-label="Fechar"><img class="icon-x" src="<?= e(asset('icons/x.png')) ?>" alt="" width="16" height="16"></button>
                 </div>
 
                 <p class="clients-dialog__text">

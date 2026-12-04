@@ -166,7 +166,7 @@ $focarConfirmacao = $firstDeletionError === 'confirmacao';
                         data-deletion-cancel
                         aria-label="Fechar"
                     >
-                        <span aria-hidden="true">×</span>
+                        <img class="icon-x" src="<?= e(asset('icons/x.png')) ?>" alt="" width="16" height="16">
                     </button>
                 </div>
 

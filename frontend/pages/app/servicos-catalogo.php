@@ -345,7 +345,7 @@ $acaoExclusao = $confirmando !== null
                 <div class="services-dialog__head">
                     <h2 class="services-dialog__title" id="servicos-dialog-titulo" data-service-dialog-title><?= e($tituloModal) ?></h2>
                     <button class="services-dialog__close" type="button" data-service-close aria-label="Fechar">
-                        <span aria-hidden="true">&times;</span>
+                        <img class="icon-x" src="<?= e(asset('icons/x.png')) ?>" alt="" width="16" height="16">
                     </button>
                 </div>
 
@@ -443,7 +443,7 @@ $acaoExclusao = $confirmando !== null
                 <div class="services-dialog__head">
                     <h2 class="services-dialog__title" id="servicos-excluir-titulo">Excluir serviço</h2>
                     <button class="services-dialog__close" type="button" data-service-delete-close aria-label="Fechar">
-                        <span aria-hidden="true">&times;</span>
+                        <img class="icon-x" src="<?= e(asset('icons/x.png')) ?>" alt="" width="16" height="16">
                     </button>
                 </div>
 
