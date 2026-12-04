@@ -92,8 +92,21 @@ final class AuthService
             return LoginResult::falha('email_pending', 'Confirme seu e-mail para acessar.');
         }
 
-        if (!$usuario->podeAutenticar()) {
+        // A senha já foi conferida: é seguro dizer que o acesso está inativo.
+        if (!$usuario->estaAtivo()) {
             Logger::security('Tentativa de login com usuário inativo.', [
+                'usuario_id' => $usuario->id,
+                'ip' => $ip,
+            ]);
+
+            return LoginResult::falha(
+                'inactive',
+                'Seu acesso está inativo. Fale com o administrador da sua equipe para reativá-lo.'
+            );
+        }
+
+        if (!$usuario->podeAutenticar()) {
+            Logger::security('Tentativa de login com acesso indisponível.', [
                 'usuario_id' => $usuario->id,
                 'ip' => $ip,
             ]);

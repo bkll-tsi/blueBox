@@ -46,11 +46,7 @@ docs/modelagem/.cache/
 /vendor/
 /node_modules/
 
-# Material interno de planejamento (não versionado)
-docs/tasks/
-docs/modelagem/
-docs/PRD.md
-docs/TASKS.md
-docs/TECH_SPEC.md
-tools/
-docs/pr-suggestions/
+# ==========================================================
+# Uploads de arquivos
+# ==========================================================
+storage/uploads/
