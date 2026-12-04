@@ -61,6 +61,14 @@ final class AuthController
             $codigo = $result->codigo ?? 'invalid';
             $message = $result->erro ?? 'E-mail ou senha incorretos.';
 
+            if ($codigo === 'inactive') {
+                $this->fail($request, 'ACCOUNT_INACTIVE', $message, 403, [
+                    'redirectTo' => $redirectTo,
+                    'old' => ['email' => $email],
+                ]);
+                return;
+            }
+
             if ($codigo === 'rate_limited') {
                 $retryAfter = max(1, $result->retryAfter ?? AuthService::LIMIT_WINDOW);
                 header('Retry-After: ' . $retryAfter);

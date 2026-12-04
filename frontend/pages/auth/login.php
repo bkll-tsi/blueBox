@@ -15,7 +15,7 @@ $generalError = (string) ($errors['geral'] ?? '');
 $email = (string) ($old['email'] ?? '');
 ?>
 <div class="login-card" style="max-width: 420px; margin: 0 auto;">
-    <h1 class="auth-title" id="auth-title">Entrar na sua conta</h1>
+    <h1 class="auth-title" id="auth-title">Iniciar sessão</h1>
     <p class="auth-subtitle">Acesse o painel da sua empresa com e-mail e senha.</p>
 
     <?php if ($generalError !== ''): ?>
