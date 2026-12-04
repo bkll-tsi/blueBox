@@ -181,7 +181,9 @@ const prepareDialog = (dialog, form, transitions, trigger) => {
     }
 
     if (current instanceof HTMLElement) {
-        current.textContent = onlyText(trigger.getAttribute('data-execution-status-label')) || '—';
+        const currentLabel = onlyText(trigger.getAttribute('data-execution-status-label')) || '—';
+        current.textContent = currentLabel;
+        current.className = 'executions-badge' + (status !== '' ? ` executions-badge--${status}` : '');
     }
 
     if (observations instanceof HTMLTextAreaElement) {

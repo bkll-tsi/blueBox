@@ -286,7 +286,12 @@ $renderKpi = static function (string $label, string $value, string $icon): void 
                             </td>
                             <td>
                                 <?php if ($negocioId > 0): ?>
-                                    <a class="executions-link" href="<?= e(url('/funil/negocios/' . $negocioId)) ?>">
+                                    <a
+                                        class="executions-link"
+                                        href="<?= e(url('/funil/negocios/' . $negocioId)) ?>"
+                                        data-deal-detail-open
+                                        aria-haspopup="dialog"
+                                    >
                                         <?= e($negocioTitulo !== '' ? $negocioTitulo : 'Negócio #' . $negocioId) ?>
                                     </a>
                                 <?php else: ?>
@@ -374,7 +379,10 @@ $renderKpi = static function (string $label, string $value, string $icon): void 
                 <input type="hidden" name="retorno" value="<?= e($retorno) ?>">
 
                 <div class="executions-dialog__head">
-                    <div>
+                    <span class="executions-dialog__icon" aria-hidden="true">
+                        <img src="<?= e(asset('icons/checkSquare.png')) ?>" alt="" width="18" height="18">
+                    </span>
+                    <div class="executions-dialog__heading">
                         <h2 class="executions-dialog__title" id="execucoes-dialog-titulo" data-execution-dialog-title>
                             Atualizar status
                         </h2>
@@ -387,42 +395,53 @@ $renderKpi = static function (string $label, string $value, string $icon): void 
                     </button>
                 </div>
 
-                <p class="executions-dialog__current">
-                    Status atual:
-                    <strong data-execution-current-label><?= e(is_array($atualizando) ? $rotuloStatus($statusAtualModal) : '—') ?></strong>
-                </p>
+                <div class="executions-dialog__body">
+                    <div class="executions-dialog__current">
+                        <div class="executions-dialog__current-text">
+                            <span class="executions-dialog__current-label">Status atual</span>
+                            <span class="executions-dialog__current-hint">A alteração ficará registrada no histórico da execução.</span>
+                        </div>
+                        <span
+                            class="executions-badge<?= $statusAtualModal !== '' ? ' executions-badge--' . e($statusAtualModal) : '' ?>"
+                            data-execution-current-badge
+                            data-execution-current-label
+                        ><?= e(is_array($atualizando) ? $rotuloStatus($statusAtualModal) : '—') ?></span>
+                    </div>
 
-                <div class="field">
-                    <label for="execucao-status">Novo status *</label>
-                    <select id="execucao-status" name="status" required data-execution-status-select>
-                        <?php foreach ($statusOpcoes as $valor => $rotulo): ?>
-                            <?php
-                            $habilitado = is_array($atualizando)
-                                ? in_array($valor, $permitidos, true)
-                                : true;
-                            ?>
-                            <option
-                                value="<?= e($valor) ?>"
-                                <?= $statusSelecionado === $valor ? ' selected' : '' ?>
-                                <?= $habilitado ? '' : 'disabled' ?>
-                            ><?= e($rotulo) ?></option>
-                        <?php endforeach; ?>
-                    </select>
+                    <div class="field executions-dialog__field">
+                        <label for="execucao-status">Novo status <span aria-hidden="true">*</span></label>
+                        <select id="execucao-status" name="status" required data-execution-status-select>
+                            <?php foreach ($statusOpcoes as $valor => $rotulo): ?>
+                                <?php
+                                $habilitado = is_array($atualizando)
+                                    ? in_array($valor, $permitidos, true)
+                                    : true;
+                                ?>
+                                <option
+                                    value="<?= e($valor) ?>"
+                                    <?= $statusSelecionado === $valor ? ' selected' : '' ?>
+                                    <?= $habilitado ? '' : 'disabled' ?>
+                                ><?= e($rotulo) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <p class="field__help">Somente as transições permitidas para o status atual ficam disponíveis.</p>
+                    </div>
+
+                    <div class="field executions-dialog__field">
+                        <label for="execucao-observacoes">Observações</label>
+                        <textarea
+                            id="execucao-observacoes"
+                            name="observacoes"
+                            rows="4"
+                            maxlength="2000"
+                            placeholder="Registre o contexto desta atualização (opcional)"
+                            data-execution-observations
+                        ><?= e(is_array($atualizando) ? (string) ($atualizando['observacoes'] ?? '') : '') ?></textarea>
+                        <p class="field__help">Até 2.000 caracteres. As observações substituem o texto atual.</p>
+                    </div>
+
+                    <p class="executions-dialog__feedback" data-execution-feedback role="alert" hidden></p>
                 </div>
-
-                <div class="field">
-                    <label for="execucao-observacoes">Observações</label>
-                    <textarea
-                        id="execucao-observacoes"
-                        name="observacoes"
-                        rows="4"
-                        maxlength="2000"
-                        data-execution-observations
-                    ><?= e(is_array($atualizando) ? (string) ($atualizando['observacoes'] ?? '') : '') ?></textarea>
-                    <p class="field__help">Até 2.000 caracteres. As observações substituem o texto atual.</p>
-                </div>
-
-                <p class="executions-dialog__feedback" data-execution-feedback role="alert" hidden></p>
 
                 <div class="executions-dialog__actions">
                     <button class="btn btn--ghost" type="button" data-execution-close>Cancelar</button>
