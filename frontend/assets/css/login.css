@@ -399,13 +399,14 @@ body.auth-page--login .auth-card {
     padding: 0;
     border: 0;
     border-radius: 6px;
-    background: #4E55B9;
-    cursor: pointer;
+    background: #9094C7;
+    cursor: default;
     transition: background .15s ease;
 }
 
-.login-google:hover {
-    background: var(--bb-primary-hover);
+.login-google:disabled {
+    cursor: default;
+    pointer-events: none;
 }
 
 .login-google__glyph {
@@ -417,7 +418,7 @@ body.auth-page--login .auth-card {
     mask: url('../icons/google.png') center / 18px 18px no-repeat;
 }
 
-.login-google:focus-visible {
+.login-google:focus-visible:not(:disabled) {
     outline: 2px solid var(--bb-primary);
     outline-offset: 2px;
 }
