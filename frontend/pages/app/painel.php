@@ -477,7 +477,7 @@ $renderEmpty = static function (
                                         </p>
                                     </div>
                                 </div>
-                                <button class="clients-dialog__close" type="button" data-approval-close aria-label="Fechar">×</button>
+                                <button class="clients-dialog__close" type="button" data-approval-close aria-label="Fechar"><img class="icon-x" src="<?= e(asset('icons/x.png')) ?>" alt="" width="16" height="16"></button>
                             </header>
 
                             <div class="approval-dialog__body">

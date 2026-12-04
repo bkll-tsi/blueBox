@@ -199,7 +199,7 @@ $hoje = new DateTimeImmutable();
                         data-task-editor-delete
                         aria-label="Excluir tarefa"
                         <?= $editando !== null ? '' : 'hidden' ?>
-                    >&times;</a>
+                    ><img class="icon-x" src="<?= e(asset('icons/x.png')) ?>" alt="" width="16" height="16"></a>
 
                     <button
                         class="deal-task__editor-remove"
@@ -207,7 +207,7 @@ $hoje = new DateTimeImmutable();
                         data-task-editor-close
                         aria-label="Fechar editor"
                         <?= $editando !== null ? 'hidden' : '' ?>
-                    >&times;</button>
+                    ><img class="icon-x" src="<?= e(asset('icons/x.png')) ?>" alt="" width="16" height="16"></button>
                 </div>
 
                 <div class="deal-task__editor-feedback" data-task-feedback hidden></div>
@@ -347,7 +347,7 @@ $hoje = new DateTimeImmutable();
             <?= csrf_field() ?>
             <header class="deal-task-confirm__head">
                 <h2 class="deal-task-confirm__title" id="deal-task-delete-title">Excluir tarefa</h2>
-                <button class="deal-task-confirm__close" type="button" data-task-delete-close aria-label="Fechar">&times;</button>
+                <button class="deal-task-confirm__close" type="button" data-task-delete-close aria-label="Fechar"><img class="icon-x" src="<?= e(asset('icons/x.png')) ?>" alt="" width="16" height="16"></button>
             </header>
 
             <div class="deal-task-confirm__body">

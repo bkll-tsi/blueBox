@@ -474,6 +474,21 @@ a:hover {
     width: 100%;
 }
 
+/* Ícone de fechar (x.png) ------------------------------------------------ */
+
+.icon-x {
+    display: block;
+    object-fit: contain;
+    transition: filter .15s ease;
+}
+
+button:hover > .icon-x,
+a:hover > .icon-x,
+button:focus-visible > .icon-x,
+a:focus-visible > .icon-x {
+    filter: brightness(0) saturate(100%) invert(21%) sepia(92%) saturate(2450%) hue-rotate(346deg) brightness(87%) contrast(92%);
+}
+
 .auth-switch,
 .auth-back {
     margin: 18px 0 0;

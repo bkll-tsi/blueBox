@@ -146,7 +146,7 @@ $total = count($propostas);
                                         data-proposal-item-remove
                                         aria-label="Remover item <?= e((string) ($indice + 1)) ?>"
                                         title="Remover item"
-                                    >×</button>
+                                    ><img class="icon-x" src="<?= e(asset('icons/x.png')) ?>" alt="" width="16" height="16"></button>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

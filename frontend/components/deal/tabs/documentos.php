@@ -24,7 +24,7 @@ $downloadUrl = static fn (Documento $documento): string => $docsUrl . '/' . $doc
 $excluirUrl = static fn (Documento $documento): string => $docsUrl . '/' . $documento->id . '/excluir';
 $podeExcluir = static fn (Documento $documento): bool => $admin || $documento->enviadoPor === $usuario->id;
 $iconeAnexo = asset('icons/upload.svg');
-$iconeFechar = asset('icons/close.svg');
+$iconeFechar = asset('icons/x.png');
 ?>
 <link rel="stylesheet" href="<?= e(asset('css/deal-documents.css')) ?>">
 
@@ -164,7 +164,7 @@ $iconeFechar = asset('icons/close.svg');
                 </span>
                 <h2 class="deal-documents__dialog-title" id="doc-upload-title">Anexar documento</h2>
                 <button class="deal-documents__dialog-close" type="button" data-doc-upload-close aria-label="Fechar">
-                    <img src="<?= e($iconeFechar) ?>" alt="" width="18" height="18">
+                    <img class="icon-x" src="<?= e($iconeFechar) ?>" alt="" width="18" height="18">
                 </button>
             </header>
 
@@ -189,7 +189,7 @@ $iconeFechar = asset('icons/close.svg');
                 <p class="deal-documents__selected" data-doc-selected hidden>
                     <span class="deal-documents__selected-name" data-doc-selected-name></span>
                     <button class="deal-documents__selected-clear" type="button" data-doc-clear aria-label="Remover arquivo selecionado">
-                        <img src="<?= e($iconeFechar) ?>" alt="" width="14" height="14">
+                        <img class="icon-x" src="<?= e($iconeFechar) ?>" alt="" width="14" height="14">
                     </button>
                 </p>
 
@@ -278,7 +278,7 @@ $iconeFechar = asset('icons/close.svg');
             <header class="deal-documents__dialog-head">
                 <h2 class="deal-documents__dialog-title" id="doc-delete-title">Excluir documento</h2>
                 <button class="deal-documents__dialog-close" type="button" data-doc-delete-close aria-label="Fechar">
-                    <img src="<?= e($iconeFechar) ?>" alt="" width="18" height="18">
+                    <img class="icon-x" src="<?= e($iconeFechar) ?>" alt="" width="18" height="18">
                 </button>
             </header>
 
