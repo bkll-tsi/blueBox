@@ -9,6 +9,9 @@ use App\Support\Flash;
 $flashMessages = Flash::get();
 $title = isset($pageTitle) ? (string) $pageTitle : 'Blue Box';
 $authVariant = isset($authVariant) ? (string) $authVariant : '';
+$authCardClass = $authVariant === 'signup'
+    ? ' auth-card signup-card signup-step-' . (int) ($step ?? 0) . ((int) ($step ?? 0) === 1 ? ' signup-card--wide' : '')
+    : ' auth-card';
 ?>
 <!doctype html>
 <html lang="pt-BR">
@@ -20,6 +23,8 @@ $authVariant = isset($authVariant) ? (string) $authVariant : '';
     <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
     <?php if ($authVariant === 'login'): ?>
         <link rel="stylesheet" href="<?= e(asset('css/login.css')) ?>">
+    <?php elseif ($authVariant === 'signup'): ?>
+        <link rel="stylesheet" href="<?= e(asset('css/signup.css')) ?>">
     <?php endif; ?>
 </head>
 <body class="auth-page<?= $authVariant !== '' ? ' auth-page--' . e($authVariant) : '' ?>">
@@ -37,7 +42,7 @@ $authVariant = isset($authVariant) ? (string) $authVariant : '';
         <span class="auth-brand__name">Blue Box</span>
     </a>
 
-    <?php if ($flashMessages !== []): ?>
+    <?php if ($authVariant !== 'signup' && $flashMessages !== []): ?>
         <div class="auth-flashes" aria-live="polite">
             <?php foreach ($flashMessages as $flash): ?>
                 <div class="alert alert--<?= e($flash['type'] ?? 'info') ?>" role="<?= ($flash['type'] ?? '') === 'error' ? 'alert' : 'status' ?>">
@@ -47,8 +52,24 @@ $authVariant = isset($authVariant) ? (string) $authVariant : '';
         </div>
     <?php endif; ?>
 
-    <section class="auth-card" aria-labelledby="auth-title">
-        <?= $content ?>
+    <section class="<?= e(trim($authCardClass)) ?>" aria-labelledby="auth-title">
+        <?php if ($authVariant === 'signup' && $flashMessages !== []): ?>
+            <div class="signup-flashes" aria-live="polite">
+                <?php foreach ($flashMessages as $flash): ?>
+                    <p class="signup-flash signup-flash--<?= e($flash['type'] ?? 'info') ?>" role="<?= ($flash['type'] ?? '') === 'error' ? 'alert' : 'status' ?>">
+                        <?= e($flash['message'] ?? '') ?>
+                    </p>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($authVariant === 'signup'): ?>
+            <div class="signup-content">
+                <?= $content ?>
+            </div>
+        <?php else: ?>
+            <?= $content ?>
+        <?php endif; ?>
     </section>
 
     <p class="auth-foot">Blue Box · CRM para prestadores de serviço</p>

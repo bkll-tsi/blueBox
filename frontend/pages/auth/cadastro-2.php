@@ -9,149 +9,303 @@ use App\Support\Enums;
 $errors = is_array($errors ?? null) ? $errors : [];
 $old = is_array($old ?? null) ? $old : [];
 $firstError = first_error_field($errors);
-$porte = (string) ($old['porte'] ?? '');
-$ramo = (string) ($old['ramo_atividade'] ?? 'servicos');
+$generalError = (string) ($errors['geral'] ?? '');
+$porte = (string) ($old['porte'] ?? 'MEI');
+$ramos = Enums::ramos();
+$ramo = Enums::normalizeRamo((string) ($old['ramo_atividade'] ?? 'Prestação de Serviços'));
+if (!in_array($ramo, $ramos, true)) {
+    $ramo = 'Prestação de Serviços';
+}
+$cidade = (string) ($old['cidade'] ?? '');
 $uf = (string) ($old['uf'] ?? '');
+$segmento = (string) ($old['segmento'] ?? '');
+$segmentos = [
+    'Alimentação',
+    'Beleza',
+    'Comércio Eletrônico',
+    'Consultoria',
+    'Imobiliário',
+    'Logística',
+    'Pet Shop',
+    'Saúde',
+    'Tecnologia',
+    'Vestuário',
+];
+if ($segmento !== '' && !in_array($segmento, $segmentos, true)) {
+    $segmentos[] = $segmento;
+}
+$authVariant = 'signup';
+$porteHints = [
+    'MEI' => 'MEI - Faturamento máximo de R$81.000,00 por ano.',
+    'ME' => 'ME - Faturamento até R$360.000,00 por ano.',
+    'EPP' => 'EPP - Faturamento acima de R$360.000,00 por ano.',
+];
 ?>
 <?php require BASE_PATH . '/frontend/components/auth/progress.php'; ?>
 
-<h1 class="auth-title" id="auth-title">Dados da empresa</h1>
-<p class="auth-subtitle">Essas informações definem o plano e o limite de colaboradores da conta.</p>
+<div class="signup-heading">
+    <h1 class="signup-title" id="auth-title">Sobre a sua empresa</h1>
+    <p class="signup-subtitle">Personaliza seu CRM desde o primeiro dia.</p>
+</div>
 
-<form class="auth-form" method="post" action="<?= e(url('/cadastro/empresa')) ?>" novalidate data-signup-form>
+<?php if ($generalError !== ''): ?>
+    <p class="signup-general-error" role="alert"><?= e($generalError) ?></p>
+<?php endif; ?>
+
+<form class="signup-form" method="post" action="<?= e(url('/cadastro/empresa')) ?>" novalidate>
     <?= csrf_field() ?>
 
-    <div class="field<?= has_error($errors, 'nome_empresa') ? ' field--error' : '' ?>">
-        <label for="nome_empresa">Nome da empresa</label>
-        <input
-            id="nome_empresa"
-            name="nome_empresa"
-            type="text"
-            value="<?= e($old['nome_empresa'] ?? '') ?>"
-            maxlength="160"
-            autocomplete="organization"
-            <?= $firstError === 'nome_empresa' ? 'autofocus' : '' ?>
-            <?= has_error($errors, 'nome_empresa') ? 'aria-invalid="true" aria-describedby="nome_empresa-error"' : '' ?>
-        >
-        <?php if (has_error($errors, 'nome_empresa')): ?>
-            <p class="field__error" id="nome_empresa-error" role="alert"><?= e(error_for($errors, 'nome_empresa')) ?></p>
-        <?php endif; ?>
-    </div>
-
-    <div class="field<?= has_error($errors, 'cnpj') ? ' field--error' : '' ?>">
-        <label for="cnpj">CNPJ</label>
-        <input
-            id="cnpj"
-            name="cnpj"
-            type="text"
-            value="<?= e($old['cnpj'] ?? '') ?>"
-            maxlength="18"
-            autocomplete="off"
-            inputmode="numeric"
-            placeholder="00.000.000/0000-00"
-            data-mask="cnpj"
-            <?= $firstError === 'cnpj' ? 'autofocus' : '' ?>
-            <?= has_error($errors, 'cnpj') ? 'aria-invalid="true" aria-describedby="cnpj-error cnpj-help"' : 'aria-describedby="cnpj-help"' ?>
-        >
-        <p class="field__help" id="cnpj-help">Validamos o formato e os dígitos verificadores. O CNPJ é salvo sem máscara.</p>
-        <?php if (has_error($errors, 'cnpj')): ?>
-            <p class="field__error" id="cnpj-error" role="alert"><?= e(error_for($errors, 'cnpj')) ?></p>
-        <?php endif; ?>
-    </div>
-
-    <div class="field<?= has_error($errors, 'segmento') ? ' field--error' : '' ?>">
-        <label for="segmento">Segmento</label>
-        <input
-            id="segmento"
-            name="segmento"
-            type="text"
-            value="<?= e($old['segmento'] ?? '') ?>"
-            maxlength="80"
-            placeholder="Ex.: Design gráfico"
-            <?= $firstError === 'segmento' ? 'autofocus' : '' ?>
-            <?= has_error($errors, 'segmento') ? 'aria-invalid="true" aria-describedby="segmento-error"' : '' ?>
-        >
-        <?php if (has_error($errors, 'segmento')): ?>
-            <p class="field__error" id="segmento-error" role="alert"><?= e(error_for($errors, 'segmento')) ?></p>
-        <?php endif; ?>
-    </div>
-
-    <div class="form-grid">
-        <div class="field<?= has_error($errors, 'porte') ? ' field--error' : '' ?>">
-            <label for="porte">Porte</label>
-            <select
-                id="porte"
-                name="porte"
-                <?= $firstError === 'porte' ? 'autofocus' : '' ?>
-                <?= has_error($errors, 'porte') ? 'aria-invalid="true" aria-describedby="porte-error"' : '' ?>
-            >
-                <option value="">Selecione</option>
-                <?php foreach (Enums::portes() as $item): ?>
-                    <option value="<?= e($item) ?>" <?= $porte === $item ? 'selected' : '' ?>><?= e($item) ?></option>
-                <?php endforeach; ?>
-            </select>
-            <?php if (has_error($errors, 'porte')): ?>
-                <p class="field__error" id="porte-error" role="alert"><?= e(error_for($errors, 'porte')) ?></p>
+    <div class="signup-grid-2">
+        <div class="signup-field<?= has_error($errors, 'cnpj') ? ' signup-field--error' : '' ?>">
+            <label class="signup-label" for="cnpj">CNPJ</label>
+            <div class="signup-control">
+                <span class="signup-icon signup-icon--id" aria-hidden="true"></span>
+                <input
+                    id="cnpj"
+                    name="cnpj"
+                    type="text"
+                    value="<?= e($old['cnpj'] ?? '') ?>"
+                    maxlength="18"
+                    autocomplete="off"
+                    inputmode="numeric"
+                    placeholder="00.000.000/0000-00"
+                    data-mask="cnpj"
+                    <?= $firstError === 'cnpj' ? 'autofocus' : '' ?>
+                    <?= has_error($errors, 'cnpj') ? 'aria-invalid="true" aria-describedby="cnpj-error"' : '' ?>
+                >
+            </div>
+            <?php if (has_error($errors, 'cnpj')): ?>
+                <p class="signup-error" id="cnpj-error" role="alert"><?= e(error_for($errors, 'cnpj')) ?></p>
             <?php endif; ?>
         </div>
 
-        <div class="field<?= has_error($errors, 'ramo_atividade') ? ' field--error' : '' ?>">
-            <label for="ramo_atividade">Ramo de atividade</label>
-            <select
-                id="ramo_atividade"
-                name="ramo_atividade"
-                <?= $firstError === 'ramo_atividade' ? 'autofocus' : '' ?>
-                <?= has_error($errors, 'ramo_atividade') ? 'aria-invalid="true" aria-describedby="ramo_atividade-error"' : '' ?>
+        <div class="signup-field<?= has_error($errors, 'nome_empresa') ? ' signup-field--error' : '' ?>">
+            <label class="signup-label" for="nome_empresa">Razão social</label>
+            <div class="signup-control">
+                <span class="signup-icon signup-icon--building" aria-hidden="true"></span>
+                <input
+                    id="nome_empresa"
+                    name="nome_empresa"
+                    type="text"
+                    value="<?= e($old['nome_empresa'] ?? '') ?>"
+                    placeholder="Blue Box Ltda."
+                    maxlength="160"
+                    autocomplete="organization"
+                    <?= $firstError === 'nome_empresa' ? 'autofocus' : '' ?>
+                    <?= has_error($errors, 'nome_empresa') ? 'aria-invalid="true" aria-describedby="nome_empresa-error"' : '' ?>
+                >
+            </div>
+            <?php if (has_error($errors, 'nome_empresa')): ?>
+                <p class="signup-error" id="nome_empresa-error" role="alert"><?= e(error_for($errors, 'nome_empresa')) ?></p>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <div class="signup-grid-2">
+        <div class="signup-field<?= has_error($errors, 'segmento') ? ' signup-field--error' : '' ?>">
+            <label class="signup-label" id="segmento-label">Segmento</label>
+            <div
+                class="signup-dropdown"
+                data-dropdown
             >
-                <option value="servicos" <?= $ramo === 'servicos' ? 'selected' : '' ?>>Serviços</option>
-                <option value="industria" <?= $ramo === 'industria' ? 'selected' : '' ?>>Indústria</option>
-            </select>
+                <div
+                    class="signup-control signup-dropdown__control"
+                    data-dropdown-toggle
+                    role="combobox"
+                    tabindex="0"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-labelledby="segmento-label"
+                >
+                    <input
+                        class="signup-dropdown__value"
+                        type="text"
+                        value="<?= e($segmento) ?>"
+                        placeholder="Selecione"
+                        readonly
+                        tabindex="-1"
+                        autocomplete="off"
+                    >
+                    <span class="signup-icon signup-icon--chevron" aria-hidden="true"></span>
+                </div>
+                <input type="hidden" name="segmento" value="<?= e($segmento) ?>" data-dropdown-hidden>
+                <div class="signup-dropdown__panel" data-dropdown-panel hidden>
+                    <div class="signup-dropdown__list" role="listbox" aria-labelledby="segmento-label">
+                        <?php foreach ($segmentos as $item): ?>
+                            <button
+                                class="signup-dropdown__option<?= $segmento === $item ? ' is-selected' : '' ?>"
+                                type="button"
+                                role="option"
+                                aria-selected="<?= $segmento === $item ? 'true' : 'false' ?>"
+                                data-dropdown-option
+                                data-value="<?= e($item) ?>"
+                            ><?= e($item) ?></button>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            </div>
+            <?php if (has_error($errors, 'segmento')): ?>
+                <p class="signup-error" id="segmento-error" role="alert"><?= e(error_for($errors, 'segmento')) ?></p>
+            <?php endif; ?>
+        </div>
+
+        <div class="signup-field<?= has_error($errors, 'ramo_atividade') ? ' signup-field--error' : '' ?>">
+            <label class="signup-label" id="ramo-label">Ramo de atividade</label>
+            <div class="signup-dropdown" data-dropdown>
+                <div
+                    class="signup-control signup-dropdown__control"
+                    data-dropdown-toggle
+                    role="combobox"
+                    tabindex="0"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-labelledby="ramo-label"
+                >
+                    <input
+                        class="signup-dropdown__value"
+                        type="text"
+                        value="<?= e($ramo) ?>"
+                        placeholder="Selecione"
+                        readonly
+                        tabindex="-1"
+                        autocomplete="off"
+                    >
+                    <span class="signup-icon signup-icon--chevron" aria-hidden="true"></span>
+                </div>
+                <input type="hidden" name="ramo_atividade" value="<?= e($ramo) ?>" data-dropdown-hidden>
+                <div class="signup-dropdown__panel" data-dropdown-panel hidden>
+                    <div class="signup-dropdown__list" role="listbox" aria-labelledby="ramo-label">
+                        <?php foreach ($ramos as $item): ?>
+                            <button
+                                class="signup-dropdown__option<?= $ramo === $item ? ' is-selected' : '' ?>"
+                                type="button"
+                                role="option"
+                                aria-selected="<?= $ramo === $item ? 'true' : 'false' ?>"
+                                data-dropdown-option
+                                data-value="<?= e($item) ?>"
+                            ><?= e($item) ?></button>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            </div>
             <?php if (has_error($errors, 'ramo_atividade')): ?>
-                <p class="field__error" id="ramo_atividade-error" role="alert"><?= e(error_for($errors, 'ramo_atividade')) ?></p>
+                <p class="signup-error" id="ramo_atividade-error" role="alert"><?= e(error_for($errors, 'ramo_atividade')) ?></p>
             <?php endif; ?>
         </div>
     </div>
 
-    <div class="form-grid form-grid--city">
-        <div class="field<?= has_error($errors, 'cidade') ? ' field--error' : '' ?>">
-            <label for="cidade">Cidade</label>
-            <input
-                id="cidade"
-                name="cidade"
-                type="text"
-                value="<?= e($old['cidade'] ?? '') ?>"
-                maxlength="120"
-                autocomplete="address-level2"
-                <?= $firstError === 'cidade' ? 'autofocus' : '' ?>
-                <?= has_error($errors, 'cidade') ? 'aria-invalid="true" aria-describedby="cidade-error"' : '' ?>
+    <div class="signup-field<?= has_error($errors, 'porte') ? ' signup-field--error' : '' ?>">
+        <label class="signup-label" id="porte-label">Porte da empresa</label>
+        <div class="signup-porte" role="radiogroup" aria-labelledby="porte-label">
+            <?php foreach (Enums::portes() as $item): ?>
+                <label>
+                    <input
+                        type="radio"
+                        name="porte"
+                        value="<?= e($item) ?>"
+                        data-hint="<?= e($porteHints[$item] ?? '') ?>"
+                        <?= $porte === $item ? 'checked' : '' ?>
+                        <?= $firstError === 'porte' ? 'autofocus' : '' ?>
+                        <?= has_error($errors, 'porte') ? 'aria-invalid="true" aria-describedby="porte-error"' : '' ?>
+                    >
+                    <span><?= e($item) ?></span>
+                </label>
+            <?php endforeach; ?>
+        </div>
+        <p class="signup-porte__hint" data-porte-hint><?= e($porteHints[$porte] ?? $porteHints['MEI']) ?></p>
+        <?php if (has_error($errors, 'porte')): ?>
+            <p class="signup-error" id="porte-error" role="alert"><?= e(error_for($errors, 'porte')) ?></p>
+        <?php endif; ?>
+    </div>
+
+    <div class="signup-grid-2 signup-grid-2--city">
+        <div class="signup-field<?= has_error($errors, 'cidade') ? ' signup-field--error' : '' ?>">
+            <label class="signup-label" id="cidade-label" for="cidade">Cidade</label>
+            <div
+                class="signup-dropdown"
+                data-dropdown
+                data-dropdown-city
+                data-source-url="<?= e(asset('data/municipios.json')) ?>"
             >
+                <div
+                    class="signup-control signup-dropdown__control"
+                    data-dropdown-toggle
+                    role="combobox"
+                    tabindex="0"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-labelledby="cidade-label"
+                >
+                    <span class="signup-icon signup-icon--pin" aria-hidden="true"></span>
+                    <input
+                        id="cidade"
+                        class="signup-dropdown__value"
+                        type="text"
+                        value="<?= e($cidade) ?>"
+                        placeholder="São Paulo"
+                        readonly
+                        tabindex="-1"
+                        autocomplete="off"
+                    >
+                    <span class="signup-icon signup-icon--chevron" aria-hidden="true"></span>
+                </div>
+                <input type="hidden" name="cidade" value="<?= e($cidade) ?>" data-dropdown-hidden>
+                <div class="signup-dropdown__panel signup-dropdown__panel--search" data-dropdown-panel hidden>
+                    <div class="signup-dropdown__search-wrap">
+                        <input
+                            class="signup-dropdown__search"
+                            type="text"
+                            placeholder="Buscar cidade..."
+                            autocomplete="off"
+                            data-dropdown-search
+                        >
+                    </div>
+                    <div class="signup-dropdown__list" role="listbox" aria-labelledby="cidade" data-dropdown-list></div>
+                </div>
+            </div>
             <?php if (has_error($errors, 'cidade')): ?>
-                <p class="field__error" id="cidade-error" role="alert"><?= e(error_for($errors, 'cidade')) ?></p>
+                <p class="signup-error" id="cidade-error" role="alert"><?= e(error_for($errors, 'cidade')) ?></p>
             <?php endif; ?>
         </div>
 
-        <div class="field<?= has_error($errors, 'uf') ? ' field--error' : '' ?>">
-            <label for="uf">UF</label>
-            <select
-                id="uf"
-                name="uf"
-                <?= $firstError === 'uf' ? 'autofocus' : '' ?>
-                <?= has_error($errors, 'uf') ? 'aria-invalid="true" aria-describedby="uf-error"' : '' ?>
-            >
-                <option value="">UF</option>
-                <?php foreach (Enums::ufs() as $item): ?>
-                    <option value="<?= e($item) ?>" <?= $uf === $item ? 'selected' : '' ?>><?= e($item) ?></option>
-                <?php endforeach; ?>
-            </select>
+        <div class="signup-field<?= has_error($errors, 'uf') ? ' signup-field--error' : '' ?>">
+            <label class="signup-label" for="uf">UF</label>
+            <div class="signup-control signup-control--disabled">
+                <input
+                    id="uf"
+                    type="text"
+                    value="<?= e($uf) ?>"
+                    placeholder="UF"
+                    disabled
+                    data-uf-display
+                    <?= has_error($errors, 'uf') ? 'aria-invalid="true" aria-describedby="uf-error"' : '' ?>
+                >
+            </div>
+            <input type="hidden" name="uf" value="<?= e($uf) ?>" data-uf-hidden>
             <?php if (has_error($errors, 'uf')): ?>
-                <p class="field__error" id="uf-error" role="alert"><?= e(error_for($errors, 'uf')) ?></p>
+                <p class="signup-error" id="uf-error" role="alert"><?= e(error_for($errors, 'uf')) ?></p>
             <?php endif; ?>
         </div>
     </div>
 
-    <button class="btn btn--primary btn--block" type="submit" data-submit-once data-label="Continuar">
-        Continuar
-    </button>
-</form>
+    <div class="signup-info">
+        <span class="signup-icon signup-icon--info" aria-hidden="true"></span>
+        <div class="signup-info__body">
+            <p class="signup-info__title">Validação automática de CNPJ</p>
+            <p class="signup-info__text">Buscamos razão social, endereço e CNAE na Receita.</p>
+        </div>
+    </div>
 
-<p class="auth-back"><a href="<?= e(url('/cadastro/responsavel')) ?>">← Voltar aos dados do responsável</a></p>
+    <div class="signup-actions">
+        <div class="signup-actions__row">
+            <a class="signup-btn signup-btn--ghost" href="<?= e(url('/cadastro/responsavel')) ?>">Voltar</a>
+            <button class="signup-btn signup-btn--primary" type="submit" data-submit-once data-label="Continuando">
+                Continuar
+            </button>
+        </div>
+        <p class="signup-footer">
+            <span>Já tem uma conta?</span>
+            <a href="<?= e(url('/login')) ?>">Entrar</a>
+        </p>
+    </div>
+</form>
