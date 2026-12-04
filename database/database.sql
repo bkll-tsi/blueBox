@@ -13,6 +13,7 @@ SET time_zone = '-03:00';
 SET FOREIGN_KEY_CHECKS = 0;
 
 DROP TABLE IF EXISTS rate_limits;
+DROP TABLE IF EXISTS remember_tokens;
 DROP TABLE IF EXISTS recuperacao_senha;
 DROP TABLE IF EXISTS confirmacao_email;
 DROP TABLE IF EXISTS usuarios;
@@ -76,6 +77,28 @@ CREATE TABLE usuarios (
     KEY idx_usuarios_conta (conta_id, papel, status),
     CONSTRAINT fk_usuarios_conta FOREIGN KEY (conta_id)
         REFERENCES contas (id) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------
+-- LEMBRAR DE MIM
+-- ----------------------------------------------------------
+CREATE TABLE remember_tokens (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    usuario_id BIGINT UNSIGNED NOT NULL,
+    selector CHAR(24) NOT NULL,
+    token_hash CHAR(64) NOT NULL,
+    session_version INT UNSIGNED NOT NULL,
+    expira_em DATETIME NOT NULL,
+    ultimo_uso_em DATETIME NULL,
+    ip VARCHAR(45) NULL,
+    user_agent VARCHAR(255) NULL,
+    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_remember_selector (selector),
+    KEY idx_remember_usuario (usuario_id, expira_em),
+    KEY idx_remember_expira (expira_em),
+    CONSTRAINT fk_remember_usuario FOREIGN KEY (usuario_id)
+        REFERENCES usuarios (id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------
