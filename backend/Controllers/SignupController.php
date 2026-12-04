@@ -98,33 +98,28 @@ final class SignupController
             $old = $this->service->normalizeStep2($input);
             $_SESSION['signup']['step2'] = $old;
 
-            if (isset($result['errors']['geral'])) {
-                Flash::error((string) $result['errors']['geral']);
+            $errors = $result['errors'];
+            if (isset($errors['email'])) {
+                $errors['geral'] = $errors['geral'] ?? $errors['email'];
+                unset($errors['email']);
             }
 
             $this->renderValidation('auth/cadastro-2', [
                 'pageTitle' => 'Dados da empresa — Blue Box',
                 'step' => 2,
                 'old' => $old,
-            ], $result['errors'], $request);
+            ], $errors, $request);
             return;
         }
 
+        $empresa = $this->service->normalizeStep2($input);
         $_SESSION['signup']['usuario_id'] = (int) $result['usuario_id'];
         $_SESSION['signup']['conta_id'] = (int) $result['conta_id'];
         $_SESSION['signup']['email'] = (string) ($session['step1']['email'] ?? '');
+        $_SESSION['signup']['empresa_nome'] = (string) ($empresa['nome_empresa'] ?? '');
+        $_SESSION['signup']['empresa_porte'] = (string) ($empresa['porte'] ?? '');
         $_SESSION['signup']['email_sent'] = (bool) ($result['email_sent'] ?? false);
         $_SESSION['signup']['step2'] = [];
-
-        if (($result['email_sent'] ?? false) === true) {
-            if ($this->isLogMailDriver()) {
-                Flash::info('Código gerado no modo local. Abra storage/logs/mail.log para copiá-lo.');
-            } else {
-                Flash::success('Enviamos um código de 6 dígitos para o seu e-mail.');
-            }
-        } else {
-            Flash::warning('Cadastro criado, mas não foi possível enviar o e-mail. Verifique a configuração de SMTP ou use o botão de reenviar código.');
-        }
 
         Response::redirect('/cadastro/confirmar');
     }
@@ -192,8 +187,14 @@ final class SignupController
         }
 
         $email = $usuario->email;
+        $empresaNome = (string) ($_SESSION['signup']['empresa_nome'] ?? '');
+        $empresaPorte = (string) ($_SESSION['signup']['empresa_porte'] ?? '');
         unset($_SESSION['signup']);
-        $_SESSION['signup_success'] = ['email' => $email];
+        $_SESSION['signup_success'] = [
+            'email' => $email,
+            'empresa_nome' => $empresaNome,
+            'empresa_porte' => $empresaPorte,
+        ];
 
         Response::redirect('/cadastro/sucesso');
     }
@@ -241,6 +242,8 @@ final class SignupController
         $this->render('auth/cadastro-sucesso', [
             'pageTitle' => 'Conta criada — Blue Box',
             'email' => (string) $success['email'],
+            'empresaNome' => (string) ($success['empresa_nome'] ?? ''),
+            'empresaPorte' => (string) ($success['empresa_porte'] ?? ''),
             'trialDays' => (int) config('app.trial_days', 14),
         ]);
     }
@@ -303,9 +306,8 @@ final class SignupController
             ], 422);
         }
 
-        // Erros gerais já são exibidos como flash; o resumo por campo não deve ter link quebrado.
+        // Erros gerais são exibidos como helper text pela própria página.
         $viewErrors = $errors;
-        unset($viewErrors['geral']);
 
         http_response_code(422);
         $this->render($page, $data + ['errors' => $viewErrors]);

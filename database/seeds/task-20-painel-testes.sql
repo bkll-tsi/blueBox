@@ -38,6 +38,7 @@ DELETE FROM porte_historico WHERE conta_id BETWEEN 9001 AND 9006;
 DELETE FROM convites WHERE conta_id BETWEEN 9001 AND 9006;
 DELETE FROM confirmacao_email WHERE usuario_id IN (SELECT id FROM usuarios WHERE conta_id BETWEEN 9001 AND 9006);
 DELETE FROM recuperacao_senha WHERE usuario_id IN (SELECT id FROM usuarios WHERE conta_id BETWEEN 9001 AND 9006);
+DELETE FROM remember_tokens WHERE usuario_id IN (SELECT id FROM usuarios WHERE conta_id BETWEEN 9001 AND 9006);
 DELETE FROM negocios WHERE conta_id BETWEEN 9001 AND 9006;
 DELETE FROM servicos WHERE conta_id BETWEEN 9001 AND 9006;
 DELETE FROM clientes WHERE conta_id BETWEEN 9001 AND 9006;
@@ -60,17 +61,17 @@ INSERT INTO contas
      status_conta, plano_codigo, trial_inicio, trial_fim, ativo_desde,
      exclusao_solicitada_em, criado_em, atualizado_em, excluido_em)
 VALUES
-    (9001, 'Painel KPIs Teste', '90000000000191', 'Tecnologia', 'ME', 'servicos',
+    (9001, 'Painel KPIs Teste', '90000000000191', 'Tecnologia', 'ME', 'Prestação de Serviços',
      'São Paulo', 'SP', 'ativo', 'me', NULL, NULL, NOW(), NULL, NOW(), NOW(), NULL),
-    (9002, 'Painel Atividades Teste', '90000000000272', 'Consultoria', 'ME', 'servicos',
+    (9002, 'Painel Atividades Teste', '90000000000272', 'Consultoria', 'ME', 'Prestação de Serviços',
      'Campinas', 'SP', 'ativo', 'me', NULL, NULL, NOW(), NULL, NOW(), NOW(), NULL),
-    (9003, 'Painel Inteligência Teste', '90000000000353', 'Design', 'ME', 'servicos',
+    (9003, 'Painel Inteligência Teste', '90000000000353', 'Design', 'ME', 'Prestação de Serviços',
      'Santos', 'SP', 'ativo', 'me', NULL, NULL, NOW(), NULL, NOW(), NOW(), NULL),
-    (9004, 'Painel Vazio Teste', '90000000000434', 'Serviços', 'MEI', 'servicos',
+    (9004, 'Painel Vazio Teste', '90000000000434', 'Serviços', 'MEI', 'Prestação de Serviços',
      'Osasco', 'SP', 'ativo', 'mei', NULL, NULL, NOW(), NULL, NOW(), NOW(), NULL),
-    (9005, 'Painel Limite Mês Teste', '90000000000515', 'Serviços', 'ME', 'servicos',
+    (9005, 'Painel Limite Mês Teste', '90000000000515', 'Serviços', 'ME', 'Prestação de Serviços',
      'Guarulhos', 'SP', 'ativo', 'me', NULL, NULL, NOW(), NULL, NOW(), NOW(), NULL),
-    (9006, 'Painel Bloqueado Teste', '90000000000606', 'Serviços', 'ME', 'servicos',
+    (9006, 'Painel Bloqueado Teste', '90000000000606', 'Serviços', 'ME', 'Prestação de Serviços',
      'São Paulo', 'SP', 'bloqueado', NULL, DATE_SUB(NOW(), INTERVAL 20 DAY),
      DATE_SUB(NOW(), INTERVAL 5 DAY), NULL, NULL, NOW(), NOW(), NULL);
 

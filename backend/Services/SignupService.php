@@ -146,7 +146,7 @@ final class SignupService
             'cnpj' => Cnpj::onlyDigits((string) ($input['cnpj'] ?? '')),
             'segmento' => Str::collapseSpaces((string) ($input['segmento'] ?? '')),
             'porte' => strtoupper(trim((string) ($input['porte'] ?? ''))),
-            'ramo_atividade' => mb_strtolower(trim((string) ($input['ramo_atividade'] ?? '')), 'UTF-8'),
+            'ramo_atividade' => Enums::normalizeRamo((string) ($input['ramo_atividade'] ?? '')),
             'cidade' => Str::collapseSpaces((string) ($input['cidade'] ?? '')),
             'uf' => strtoupper(trim((string) ($input['uf'] ?? ''))),
         ];

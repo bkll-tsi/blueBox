@@ -44,6 +44,7 @@ DELETE FROM servicos WHERE conta_id IN (1, 2, 3);
 DELETE FROM clientes WHERE conta_id IN (1, 2, 3);
 DELETE FROM confirmacao_email WHERE usuario_id IN (SELECT id FROM usuarios WHERE conta_id IN (1, 2, 3));
 DELETE FROM recuperacao_senha WHERE usuario_id IN (SELECT id FROM usuarios WHERE conta_id IN (1, 2, 3));
+DELETE FROM remember_tokens WHERE usuario_id IN (SELECT id FROM usuarios WHERE conta_id IN (1, 2, 3));
 DELETE FROM convites WHERE conta_id IN (1, 2, 3);
 DELETE FROM usuarios WHERE conta_id IN (1, 2, 3);
 DELETE FROM contas WHERE id IN (1, 2, 3);
@@ -54,15 +55,15 @@ INSERT INTO contas
     (id, nome_empresa, cnpj, segmento, porte, ramo_atividade, cidade, uf,
      status_conta, plano_codigo, trial_inicio, trial_fim, ativo_desde, criado_em)
 VALUES
-    (1, 'Ateliê Aurora Design', '11222333000181', 'Design e comunicação', 'ME', 'servicos',
+    (1, 'Ateliê Aurora Design', '11222333000181', 'Design e comunicação', 'ME', 'Prestação de Serviços',
      'São Paulo', 'SP', 'trial', NULL,
      DATE_SUB(NOW(), INTERVAL 4 DAY), DATE_ADD(NOW(), INTERVAL 10 DAY), NULL,
      DATE_SUB(NOW(), INTERVAL 4 DAY)),
-    (2, 'Oficina Norte', '11444777000161', 'Manutenção automotiva', 'MEI', 'servicos',
+    (2, 'Oficina Norte', '11444777000161', 'Manutenção automotiva', 'MEI', 'Prestação de Serviços',
      'Belo Horizonte', 'MG', 'ativo', 'mei',
      DATE_SUB(NOW(), INTERVAL 30 DAY), DATE_SUB(NOW(), INTERVAL 16 DAY),
      DATE_SUB(NOW(), INTERVAL 16 DAY), DATE_SUB(NOW(), INTERVAL 30 DAY)),
-    (3, 'Metalúrgica Horizonte', '98765432000198', 'Metalurgia', 'EPP', 'industria',
+    (3, 'Metalúrgica Horizonte', '98765432000198', 'Metalurgia', 'EPP', 'Indústria',
      'Joinville', 'SC', 'bloqueado', NULL,
      DATE_SUB(NOW(), INTERVAL 20 DAY), DATE_SUB(NOW(), INTERVAL 6 DAY), NULL,
      DATE_SUB(NOW(), INTERVAL 20 DAY));
@@ -273,5 +274,5 @@ INSERT INTO porte_historico
     (id, conta_id, porte_anterior, porte_novo, ramo_anterior, ramo_novo,
      usuarios_ativos, convites_pendentes, dados_revalidados_em, alterado_por, criado_em)
 VALUES
-    (1, 1, 'MEI', 'ME', 'servicos', 'servicos', 2, 0,
+    (1, 1, 'MEI', 'ME', 'Prestação de Serviços', 'Prestação de Serviços', 2, 0,
      DATE_SUB(NOW(), INTERVAL 20 DAY), 1, DATE_SUB(NOW(), INTERVAL 20 DAY));
