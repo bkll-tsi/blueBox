@@ -172,6 +172,26 @@ function setupCodeInputs(root) {
     });
 }
 
+function setupPasswordToggles(root) {
+    root.querySelectorAll('[data-password-toggle]').forEach((button) => {
+        const control = button.closest('.login-field__control') ?? button.parentElement;
+        const input = control ? control.querySelector('input') : null;
+
+        if (!input) {
+            return;
+        }
+
+        button.addEventListener('click', () => {
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            button.classList.toggle('is-visible', show);
+            button.setAttribute('aria-pressed', show ? 'true' : 'false');
+            button.setAttribute('aria-label', show ? 'Ocultar senha' : 'Mostrar senha');
+            input.focus({ preventScroll: true });
+        });
+    });
+}
+
 function setupSubmitOnce(root) {
     root.querySelectorAll('form').forEach((form) => {
         form.addEventListener('submit', () => {
@@ -227,6 +247,7 @@ function init() {
     stripMasksOnSubmit(root);
     setupPasswordChecklist(root);
     setupCodeInputs(root);
+    setupPasswordToggles(root);
     setupSubmitOnce(root);
     setupErrorSummary(root);
     focusFirstInvalid(root);

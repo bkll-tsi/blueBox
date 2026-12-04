@@ -8,6 +8,7 @@ use App\Support\Flash;
 /** @var string $pageTitle */
 $flashMessages = Flash::get();
 $title = isset($pageTitle) ? (string) $pageTitle : 'Blue Box';
+$authVariant = isset($authVariant) ? (string) $authVariant : '';
 ?>
 <!doctype html>
 <html lang="pt-BR">
@@ -17,8 +18,11 @@ $title = isset($pageTitle) ? (string) $pageTitle : 'Blue Box';
     <meta name="description" content="Blue Box — CRM para prestadores de serviço.">
     <title><?= e($title) ?></title>
     <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
+    <?php if ($authVariant === 'login'): ?>
+        <link rel="stylesheet" href="<?= e(asset('css/login.css')) ?>">
+    <?php endif; ?>
 </head>
-<body class="auth-page">
+<body class="auth-page<?= $authVariant !== '' ? ' auth-page--' . e($authVariant) : '' ?>">
 <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
 
 <main id="conteudo" class="auth-shell">
