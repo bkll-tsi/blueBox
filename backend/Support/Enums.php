@@ -18,7 +18,11 @@ final class Enums
     /** @return array<int, string> */
     public static function ramos(): array
     {
-        return ['servicos', 'industria'];
+        return [
+            'Comércio',
+            'Indústria',
+            'Prestação de Serviços',
+        ];
     }
 
     /** @return array<int, string> */
@@ -35,8 +39,45 @@ final class Enums
         return in_array(strtoupper($uf), self::ufs(), true);
     }
 
+    public static function normalizeRamo(string $ramo): string
+    {
+        $value = trim($ramo);
+        $key = mb_strtolower($value, 'UTF-8');
+        $legacy = [
+            'servicos' => 'Prestação de Serviços',
+            'serviços' => 'Prestação de Serviços',
+            'industria' => 'Indústria',
+            'indústria' => 'Indústria',
+            'comercio' => 'Comércio',
+            'comércio' => 'Comércio',
+            'alimentação' => 'Comércio',
+            'automotivo' => 'Prestação de Serviços',
+            'beleza' => 'Prestação de Serviços',
+            'construção civil' => 'Indústria',
+            'educação' => 'Prestação de Serviços',
+            'pet' => 'Comércio',
+            'tecnologia' => 'Prestação de Serviços',
+            'varejo' => 'Comércio',
+            'outro' => 'Prestação de Serviços',
+        ];
+
+        if (isset($legacy[$key])) {
+            return $legacy[$key];
+        }
+
+        foreach (self::ramos() as $label) {
+            if (mb_strtolower($label, 'UTF-8') === $key) {
+                return $label;
+            }
+        }
+
+        return $value;
+    }
+
     public static function ramoLabel(string $ramo): string
     {
-        return $ramo === 'industria' ? 'Indústria' : 'Serviços';
+        $label = self::normalizeRamo($ramo);
+
+        return $label !== '' ? $label : 'Prestação de Serviços';
     }
 }

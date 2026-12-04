@@ -11,6 +11,7 @@ use App\Models\Enums\Papel;
 use App\Models\Enums\StatusUsuario;
 use App\Repositories\ContaRepository;
 use App\Repositories\ConviteRepository;
+use App\Support\Enums;
 use PDO;
 use Throwable;
 
@@ -101,10 +102,12 @@ final class SeatService
 
     public static function limitePorPorte(string $porte, string $ramo): int
     {
+        $industria = Enums::normalizeRamo($ramo) === 'Indústria';
+
         return match ($porte) {
             'MEI' => 1,
-            'ME' => $ramo === 'industria' ? 19 : 9,
-            'EPP' => $ramo === 'industria' ? 99 : 49,
+            'ME' => $industria ? 19 : 9,
+            'EPP' => $industria ? 99 : 49,
             default => 0,
         };
     }

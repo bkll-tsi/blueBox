@@ -10,107 +10,116 @@ Este script executa, em ordem:
 
 Ele **não roda automaticamente** ao iniciar o projeto. É um comando manual de CLI.
 
-## Onde e como executar
+## Antes de começar
 
 1. Abra o **XAMPP Control Panel** e inicie o **MySQL**. O Apache não é necessário para este script.
-2. Abra um terminal no VS Code (`Terminal → New Terminal`) ou o **PowerShell**.
-3. Entre na pasta do projeto:
+2. Abra um terminal no VS Code (`Terminal → New Terminal`).
+3. Confira qual shell está ativo:
+   - **PowerShell:** o prompt começa com `PS`.
+   - **Git Bash:** o prompt contém `MINGW64` e usa caminhos como `/c/xampp/...`.
+
+> O PHP do XAMPP fica em `C:\xampp\php\php.exe`.
+> No Git Bash, o mesmo caminho é `/c/xampp/php/php.exe`.
+> Como o `php` pode não estar no `PATH`, os exemplos abaixo usam o caminho completo.
+>
+> Não execute `bin/init-db.php` sozinho. Ele precisa ser chamado pelo `php.exe`.
+
+## PowerShell
+
+Entre na pasta do projeto:
 
 ```powershell
 cd C:\xampp\htdocs\blueBox
 ```
 
-4. Execute o script com o caminho completo do PHP do XAMPP:
+### Comandos
 
 ```powershell
+# Ajuda
 C:\xampp\php\php.exe bin\init-db.php --help
-```
 
-Para apenas conferir o que seria feito, sem alterar o banco:
-
-```powershell
+# Conferir sem alterar
 C:\xampp\php\php.exe bin\init-db.php --dry-run
+C:\xampp\php\php.exe bin\init-db.php --dry-run --with-all
+
+# Banco novo + schema + migrations
+C:\xampp\php\php.exe bin\init-db.php --fresh
+C:\xampp\php\php.exe bin\init-db.php --fresh --force
+
+# Banco novo + seed de demonstração (contas 1–3 + arquivos)
+C:\xampp\php\php.exe bin\init-db.php --fresh --force --with-demo
+
+# Banco novo + massa do painel (contas 9001–9006)
+C:\xampp\php\php.exe bin\init-db.php --fresh --force --with-painel
+
+# Banco novo + os dois seeds
+C:\xampp\php\php.exe bin\init-db.php --fresh --force --with-all
+
+# Banco já existente: aplica somente migrations pendentes
+C:\xampp\php\php.exe bin\init-db.php
+
+# Banco já migrado, mas sem a tabela schema_migrations
+C:\xampp\php\php.exe bin\init-db.php --baseline
 ```
 
-Para executar de verdade:
+Opcionalmente, adicione o PHP ao `PATH` desta sessão:
 
 ```powershell
-C:\xampp\php\php.exe bin\init-db.php --fresh --force --with-all
+$env:Path += ";C:\xampp\php"
+php bin\init-db.php --help
 ```
 
-> O `C:\xampp\php\php.exe` é necessário porque o `php` não está no PATH deste Windows.
-> Se um dia você adicionar o PHP ao PATH, pode usar apenas `php bin/init-db.php`.
-> Não é necessário abrir o phpMyAdmin para executar o script.
+## Git Bash
+
+Entre na pasta do projeto:
+
+```bash
+cd /c/xampp/htdocs/blueBox
+```
+
+### Comandos
+
+```bash
+# Ajuda
+/c/xampp/php/php.exe bin/init-db.php --help
+
+# Conferir sem alterar
+/c/xampp/php/php.exe bin/init-db.php --dry-run
+/c/xampp/php/php.exe bin/init-db.php --dry-run --with-all
+
+# Banco novo + schema + migrations
+/c/xampp/php/php.exe bin/init-db.php --fresh
+/c/xampp/php/php.exe bin/init-db.php --fresh --force
+
+# Banco novo + seed de demonstração (contas 1–3 + arquivos)
+/c/xampp/php/php.exe bin/init-db.php --fresh --force --with-demo
+
+# Banco novo + massa do painel (contas 9001–9006)
+/c/xampp/php/php.exe bin/init-db.php --fresh --force --with-painel
+
+# Banco novo + os dois seeds
+/c/xampp/php/php.exe bin/init-db.php --fresh --force --with-all
+
+# Banco já existente: aplica somente migrations pendentes
+/c/xampp/php/php.exe bin/init-db.php
+
+# Banco já migrado, mas sem a tabela schema_migrations
+/c/xampp/php/php.exe bin/init-db.php --baseline
+```
+
+Opcionalmente, adicione o PHP ao `PATH` desta sessão:
+
+```bash
+export PATH="/c/xampp/php:$PATH"
+php bin/init-db.php --help
+```
 
 ## Pré-requisitos
 
-- PHP CLI disponível (`C:\xampp\php\php.exe`).
+- PHP CLI disponível (`C:\xampp\php\php.exe` ou `/c/xampp/php/php.exe`).
 - MySQL/MariaDB do XAMPP ativo.
 - Credenciais configuradas em `backend/Config/config.local.php`.
 - Executar somente em desenvolvimento.
-
-## Comandos principais
-
-> Nos exemplos abaixo, `php` significa `C:\xampp\php\php.exe` neste ambiente.
-
-### Banco novo com schema + migrations
-
-```bash
-php bin/init-db.php --fresh
-```
-
-O script pergunta confirmação antes de apagar o banco. Para pular a pergunta:
-
-```bash
-php bin/init-db.php --fresh --force
-```
-
-### Banco novo + seed de demonstração
-
-Cria as contas 1, 2 e 3 e gera o PDF/DOCX:
-
-```bash
-php bin/init-db.php --fresh --force --with-demo
-```
-
-### Banco novo + massa do painel (task-20)
-
-Cria as contas 9001 a 9006:
-
-```bash
-php bin/init-db.php --fresh --force --with-painel
-```
-
-### Banco novo + os dois seeds
-
-```bash
-php bin/init-db.php --fresh --force --with-all
-```
-
-### Banco já existente
-
-Aplica somente migrations pendentes:
-
-```bash
-php bin/init-db.php
-```
-
-Se o banco já tem as tabelas das migrations mas ainda não tem a tabela de
-controle `schema_migrations`, rode uma vez:
-
-```bash
-php bin/init-db.php --baseline
-```
-
-O `--baseline` apenas registra as migrations atuais como aplicadas; não executa
-o SQL delas. Use quando o banco já está migrado.
-
-### Conferir sem alterar
-
-```bash
-php bin/init-db.php --dry-run
-php bin/init-db.php --dry-run --with-all
-```
 
 ## Opções
 
@@ -146,9 +155,4 @@ migrations não idempotentes, como `task-18-ganho-perda-execucao.sql`.
 - O script bloqueia execução se `APP_ENV`/`BLUEBOX_ENV`/`app.env` for `production`.
 - O `database.sql` contém `CREATE DATABASE bluebox`; o script substitui pelo nome
   do banco configurado em `config.local.php`.
-
-## Exemplo no XAMPP sem PHP no PATH
-
-```powershell
-C:\xampp\php\php.exe bin\init-db.php --fresh --force --with-all
-```
+- Não é necessário abrir o phpMyAdmin para executar o script.

@@ -30,7 +30,7 @@ CREATE TABLE contas (
     cnpj CHAR(14) NOT NULL,
     segmento VARCHAR(80) NOT NULL,
     porte ENUM('MEI','ME','EPP') NOT NULL,
-    ramo_atividade ENUM('servicos','industria') NOT NULL DEFAULT 'servicos',
+    ramo_atividade ENUM('Comércio','Indústria','Prestação de Serviços') NOT NULL DEFAULT 'Prestação de Serviços',
     cidade VARCHAR(120) NOT NULL,
     uf CHAR(2) NOT NULL,
     status_conta ENUM('trial','ativo','bloqueado','excluido') NOT NULL DEFAULT 'trial',

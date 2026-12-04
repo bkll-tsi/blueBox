@@ -192,20 +192,315 @@ function setupPasswordToggles(root) {
     });
 }
 
+function setupPorteHint(root) {
+    const hint = root.querySelector('[data-porte-hint]');
+
+    if (!hint) {
+        return;
+    }
+
+    const inputs = Array.from(root.querySelectorAll('input[name="porte"]'));
+
+    const update = () => {
+        const selected = inputs.find((input) => input.checked);
+        const text = selected?.getAttribute('data-hint') || '';
+
+        if (text !== '') {
+            hint.textContent = text;
+        }
+    };
+
+    inputs.forEach((input) => input.addEventListener('change', update));
+    update();
+}
+
+function setupResendCountdown(root) {
+    const button = root.querySelector('[data-resend-button]');
+
+    if (!button) {
+        return;
+    }
+
+    let remaining = Math.max(0, Number.parseInt(button.getAttribute('data-resend-countdown') || '0', 10));
+
+    const render = () => {
+        if (remaining <= 0) {
+            button.disabled = false;
+            button.textContent = 'Reenviar código';
+            return;
+        }
+
+        const minutes = String(Math.floor(remaining / 60)).padStart(2, '0');
+        const seconds = String(remaining % 60).padStart(2, '0');
+        button.disabled = true;
+        button.textContent = `Reenviar código em ${minutes}:${seconds}`;
+    };
+
+    render();
+
+    if (remaining > 0) {
+        const timer = window.setInterval(() => {
+            remaining -= 1;
+            render();
+
+            if (remaining <= 0) {
+                window.clearInterval(timer);
+            }
+        }, 1000);
+    }
+}
+
+function normalizeSearch(value) {
+    return String(value ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+}
+
+function setupDropdowns(root) {
+    const dropdowns = Array.from(root.querySelectorAll('[data-dropdown]'));
+
+    if (dropdowns.length === 0) {
+        return;
+    }
+
+    const cityCache = new WeakMap();
+
+    const closeDropdown = (dropdown) => {
+        dropdown.classList.remove('is-open');
+        dropdown.querySelector('[data-dropdown-toggle]')?.setAttribute('aria-expanded', 'false');
+        const panel = dropdown.querySelector('[data-dropdown-panel]');
+        if (panel) {
+            panel.hidden = true;
+        }
+    };
+
+    const closeAll = (except = null) => {
+        dropdowns.forEach((dropdown) => {
+            if (dropdown !== except) {
+                closeDropdown(dropdown);
+            }
+        });
+    };
+
+    const setUf = (dropdown, uf) => {
+        const form = dropdown.closest('form');
+        const hidden = form?.querySelector('[data-uf-hidden]');
+        const display = form?.querySelector('[data-uf-display]');
+
+        if (hidden) {
+            hidden.value = uf;
+        }
+        if (display) {
+            display.value = uf;
+        }
+    };
+
+    const selectOption = (dropdown, option) => {
+        const hidden = dropdown.querySelector('[data-dropdown-hidden]');
+        const visible = dropdown.querySelector('.signup-dropdown__value');
+        const value = option.getAttribute('data-value') || '';
+        const label = option.getAttribute('data-label') || option.textContent.trim();
+
+        if (hidden) {
+            hidden.value = value;
+        }
+        if (visible) {
+            visible.value = label;
+        }
+
+        dropdown.querySelectorAll('[data-dropdown-option]').forEach((item) => {
+            const selected = item === option;
+            item.classList.toggle('is-selected', selected);
+            item.setAttribute('aria-selected', selected ? 'true' : 'false');
+        });
+
+        if (dropdown.hasAttribute('data-dropdown-city')) {
+            setUf(dropdown, option.getAttribute('data-uf') || '');
+        }
+
+        closeDropdown(dropdown);
+    };
+
+    const bindOption = (dropdown, option) => {
+        option.addEventListener('click', () => selectOption(dropdown, option));
+    };
+
+    const renderCityOptions = (dropdown, query = '') => {
+        const list = dropdown.querySelector('[data-dropdown-list]');
+        const cities = cityCache.get(dropdown);
+
+        if (!list || !cities) {
+            return;
+        }
+
+        const normalized = normalizeSearch(query);
+        const matches = normalized === ''
+            ? cities
+            : cities.filter((city) => normalizeSearch(city.n + ' ' + city.u).includes(normalized));
+
+        list.replaceChildren();
+
+        if (matches.length === 0) {
+            const empty = document.createElement('p');
+            empty.className = 'signup-dropdown__empty';
+            empty.textContent = 'Nenhuma cidade encontrada.';
+            list.appendChild(empty);
+            return;
+        }
+
+        matches.slice(0, 200).forEach((city) => {
+            const option = document.createElement('button');
+            option.type = 'button';
+            option.className = 'signup-dropdown__option';
+            option.setAttribute('role', 'option');
+            option.setAttribute('aria-selected', 'false');
+            option.setAttribute('data-dropdown-option', '');
+            option.setAttribute('data-value', city.n);
+            option.setAttribute('data-label', city.n);
+            option.setAttribute('data-uf', city.u);
+            option.textContent = city.n + ' — ' + city.u;
+            bindOption(dropdown, option);
+            list.appendChild(option);
+        });
+    };
+
+    const loadCityOptions = async (dropdown) => {
+        if (cityCache.has(dropdown) || dropdown.dataset.loading === '1') {
+            return;
+        }
+
+        dropdown.dataset.loading = '1';
+        const list = dropdown.querySelector('[data-dropdown-list]');
+        const source = dropdown.getAttribute('data-source-url');
+
+        if (list) {
+            list.innerHTML = '<p class="signup-dropdown__empty">Carregando cidades...</p>';
+        }
+
+        try {
+            const response = await fetch(source, { credentials: 'same-origin' });
+            const data = await response.json();
+            const cities = Array.isArray(data.municipios) ? data.municipios : [];
+            cityCache.set(dropdown, cities);
+
+            const hidden = dropdown.querySelector('[data-dropdown-hidden]');
+            if (hidden && hidden.value !== '') {
+                const match = cities.find((city) => city.n === hidden.value);
+                if (match) {
+                    setUf(dropdown, match.u);
+                }
+            }
+
+            renderCityOptions(dropdown, dropdown.querySelector('[data-dropdown-search]')?.value || '');
+        } catch (error) {
+            if (list) {
+                list.innerHTML = '<p class="signup-dropdown__empty">Não foi possível carregar as cidades.</p>';
+            }
+        } finally {
+            dropdown.dataset.loading = '0';
+        }
+    };
+
+    const openDropdown = (dropdown) => {
+        closeAll(dropdown);
+        dropdown.classList.add('is-open');
+        dropdown.querySelector('[data-dropdown-toggle]')?.setAttribute('aria-expanded', 'true');
+        const panel = dropdown.querySelector('[data-dropdown-panel]');
+        if (panel) {
+            panel.hidden = false;
+        }
+
+        if (dropdown.hasAttribute('data-dropdown-city')) {
+            const search = dropdown.querySelector('[data-dropdown-search]');
+            if (search) {
+                search.value = '';
+                search.focus();
+            }
+            loadCityOptions(dropdown);
+            renderCityOptions(dropdown, '');
+        }
+    };
+
+    const toggleDropdown = (dropdown) => {
+        if (dropdown.classList.contains('is-open')) {
+            closeDropdown(dropdown);
+            return;
+        }
+
+        openDropdown(dropdown);
+    };
+
+    dropdowns.forEach((dropdown) => {
+        const toggle = dropdown.querySelector('[data-dropdown-toggle]');
+
+        if (!toggle) {
+            return;
+        }
+
+        toggle.addEventListener('click', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            toggleDropdown(dropdown);
+        });
+
+        toggle.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                toggleDropdown(dropdown);
+            } else if (event.key === 'Escape') {
+                closeDropdown(dropdown);
+            }
+        });
+
+        dropdown.querySelector('[data-dropdown-panel]')?.addEventListener('click', (event) => {
+            event.stopPropagation();
+        });
+
+        dropdown.querySelectorAll('[data-dropdown-option]').forEach((option) => {
+            bindOption(dropdown, option);
+        });
+
+        if (dropdown.hasAttribute('data-dropdown-city')) {
+            const search = dropdown.querySelector('[data-dropdown-search]');
+            search?.addEventListener('input', () => renderCityOptions(dropdown, search.value));
+        }
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!event.target.closest('[data-dropdown]')) {
+            closeAll();
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            closeAll();
+        }
+    });
+}
+
 function setupSubmitOnce(root) {
     root.querySelectorAll('form').forEach((form) => {
         form.addEventListener('submit', () => {
-            const button = form.querySelector('[data-submit-once]');
-            if (!button || button.dataset.submitting === '1') {
-                return;
+            const buttons = Array.from(form.querySelectorAll('[data-submit-once]'));
+
+            if (form.id) {
+                buttons.push(...document.querySelectorAll(`[data-submit-once][form="${CSS.escape(form.id)}"]`));
             }
 
-            button.dataset.submitting = '1';
-            const label = button.getAttribute('data-label');
-            if (label) {
-                button.textContent = label + '…';
-            }
-            button.disabled = true;
+            buttons.forEach((button) => {
+                if (button.dataset.submitting === '1') {
+                    return;
+                }
+
+                button.dataset.submitting = '1';
+                const label = button.getAttribute('data-label');
+                if (label) {
+                    button.textContent = label + '…';
+                }
+                button.disabled = true;
+            });
         }, { capture: false });
     });
 }
@@ -248,6 +543,9 @@ function init() {
     setupPasswordChecklist(root);
     setupCodeInputs(root);
     setupPasswordToggles(root);
+    setupPorteHint(root);
+    setupResendCountdown(root);
+    setupDropdowns(root);
     setupSubmitOnce(root);
     setupErrorSummary(root);
     focusFirstInvalid(root);
