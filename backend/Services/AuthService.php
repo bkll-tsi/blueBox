@@ -169,6 +169,12 @@ final class AuthService
      */
     public function logout(): void
     {
+        try {
+            (new RememberMeService())->revokeCurrent();
+        } catch (Throwable $e) {
+            Logger::app('Falha ao revogar lembrar-me no logout.', ['erro' => $e->getMessage()]);
+        }
+
         if (session_status() !== PHP_SESSION_ACTIVE) {
             SessionMiddleware::start();
         }

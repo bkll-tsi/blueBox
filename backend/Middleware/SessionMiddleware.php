@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace App\Middleware;
 
 use App\Core\Request;
+use App\Services\AuthService;
+use App\Services\RememberMeService;
+use App\Support\Logger;
+use Throwable;
 
 /**
  * Sessão segura, com idle timeout de 30 min e absoluto de 8 h.
@@ -17,7 +21,46 @@ final class SessionMiddleware
     public static function handle(Request $request, callable $next): void
     {
         self::start();
+        self::attemptRememberedLogin();
         $next();
+    }
+
+    /**
+     * Tenta restaurar a sessão a partir do cookie "Lembrar de mim".
+     */
+    public static function attemptRememberedLogin(): bool
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            return false;
+        }
+
+        if ((int) ($_SESSION['uid'] ?? 0) > 0) {
+            return true;
+        }
+
+        try {
+            $usuario = (new RememberMeService())->userFromCookie();
+
+            if ($usuario === null) {
+                return false;
+            }
+
+            (new AuthService())->loginSession($usuario);
+
+            Logger::security('Login automático via lembrar de mim.', [
+                'usuario_id' => $usuario->id,
+                'conta_id' => $usuario->contaId,
+                'ip' => $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0',
+            ]);
+
+            return true;
+        } catch (Throwable $e) {
+            Logger::app('Falha ao restaurar login automático.', [
+                'erro' => $e->getMessage(),
+            ]);
+
+            return false;
+        }
     }
 
     public static function start(): void

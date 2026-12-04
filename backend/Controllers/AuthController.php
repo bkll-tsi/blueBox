@@ -7,8 +7,12 @@ namespace App\Controllers;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\View;
+use App\Models\Usuario;
 use App\Services\AuthService;
+use App\Services\RememberMeService;
+use App\Support\Logger;
 use App\Validation\EmailValidator;
+use Throwable;
 
 /**
  * Login, logout e sessão autenticada.
@@ -41,6 +45,7 @@ final class AuthController
     {
         $email = EmailValidator::normalize((string) $request->input('email', ''));
         $senha = (string) $request->input('senha', '');
+        $remember = (string) $request->input('remember', '') === '1';
         $redirectTo = AuthService::redirectToSeguro(
             is_string($request->input('redirect_to')) ? (string) $request->input('redirect_to') : null
         );
@@ -50,7 +55,7 @@ final class AuthController
         if ($errors !== []) {
             $this->failValidation($request, $errors, [
                 'redirectTo' => $redirectTo,
-                'old' => ['email' => $email],
+                'old' => ['email' => $email, 'remember' => $remember],
             ]);
             return;
         }
@@ -64,7 +69,7 @@ final class AuthController
             if ($codigo === 'inactive') {
                 $this->fail($request, 'ACCOUNT_INACTIVE', $message, 403, [
                     'redirectTo' => $redirectTo,
-                    'old' => ['email' => $email],
+                    'old' => ['email' => $email, 'remember' => $remember],
                 ]);
                 return;
             }
@@ -75,20 +80,21 @@ final class AuthController
 
                 $this->fail($request, 'RATE_LIMITED', $message, 429, [
                     'redirectTo' => $redirectTo,
-                    'old' => ['email' => $email],
+                    'old' => ['email' => $email, 'remember' => $remember],
                 ], ['retry_after' => $retryAfter]);
                 return;
             }
 
             $this->fail($request, 'VALIDATION_ERROR', $message, 422, [
                 'redirectTo' => $redirectTo,
-                'old' => ['email' => $email],
+                'old' => ['email' => $email, 'remember' => $remember],
                 'emailPending' => $codigo === 'email_pending',
             ]);
             return;
         }
 
         $this->service->loginSession($result->usuario);
+        $this->updateRememberToken($remember, $result->usuario, $request);
         $destino = $result->destino ?? '/painel';
 
         if ($request->wantsJson()) {
@@ -106,6 +112,29 @@ final class AuthController
         $this->service->logout();
 
         Response::redirect('/login');
+    }
+
+    private function updateRememberToken(bool $remember, Usuario $usuario, Request $request): void
+    {
+        try {
+            $rememberService = new RememberMeService();
+
+            if ($remember) {
+                $rememberService->issue(
+                    $usuario,
+                    $request->ip(),
+                    is_string($_SERVER['HTTP_USER_AGENT'] ?? null) ? $_SERVER['HTTP_USER_AGENT'] : null
+                );
+                return;
+            }
+
+            $rememberService->revokeCurrent();
+        } catch (Throwable $e) {
+            Logger::app('Falha ao atualizar token de lembrar-me.', [
+                'usuario_id' => $usuario->id,
+                'erro' => $e->getMessage(),
+            ]);
+        }
     }
 
     /**
