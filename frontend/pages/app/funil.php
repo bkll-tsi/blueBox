@@ -68,42 +68,21 @@ $temFiltros = $filtros['responsavel'] !== null
     || $filtros['ate'] !== null
     || $filtros['prioridades'];
 
-$rotuloDias = static function (int $dias): string {
-    if ($dias <= 0) {
-        return 'Hoje na etapa';
-    }
-
-    return $dias === 1 ? '1 dia na etapa' : $dias . ' dias na etapa';
-};
-
 $valorLabel = static function (?int $valorCentavos): string {
-    return $valorCentavos === null ? 'Sem valor' : \App\Support\Money::format($valorCentavos);
+    return $valorCentavos === null
+        ? 'Sem valor'
+        : 'R$' . number_format($valorCentavos / 100, 0, ',', '.');
 };
 
-$clienteSecundario = static function (array $card): string {
-    $partes = array_filter([$card['cliente_cidade'] ?? null, $card['cliente_uf'] ?? null], static function ($parte): bool {
-        return is_string($parte) && $parte !== '';
-    });
-
-    if ($partes !== []) {
-        return implode(' · ', $partes);
-    }
-
-    return (string) ($card['servico_nome'] ?? '');
+$valorCompacto = static function (?int $valorCentavos): string {
+    return 'R$' . number_format(($valorCentavos ?? 0) / 100, 0, ',', '.');
 };
 
-$nomeResponsavel = static function (array $card): string {
-    return trim((string) ($card['responsavel_nome'] ?? '') . ' ' . (string) ($card['responsavel_sobrenome'] ?? ''));
-};
-
-$tonsEtapa = [
-    'prospeccao' => 'p2',
-    'qualificacao' => 's1',
-    'envio_proposta' => 's2',
-    'reuniao_agendada' => 'p1',
-    'negociacao' => 'p2',
-    'fechamento' => 's1',
-];
+$valorPonderado = $indicadores['valor_ponderado_centavos'] ?? null;
+$conversao = $indicadores['conversao'] ?? null;
+$conversaoLabel = $conversao === null
+    ? '—'
+    : number_format((float) $conversao, 0, ',', '.') . '%';
 ?>
 <link rel="stylesheet" href="<?= e(asset('css/clients.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/funnel.css')) ?>">
@@ -118,84 +97,79 @@ $tonsEtapa = [
 >
     <div class="page-head funnel-head">
         <h1 class="page-title">Funil de vendas</h1>
-        <p class="page-subtitle">Arraste os negócios entre as etapas ou use o menu do card.</p>
+        <p class="page-subtitle">Arraste os negócios entre as etapas para atualizar o andamento.</p>
     </div>
 
     <?php if ($erroGeral !== ''): ?>
         <div class="alert alert--error funnel-page-alert" role="alert"><?= e($erroGeral) ?></div>
     <?php endif; ?>
 
-    <section class="funnel-kpis funnel-kpis--<?= $admin ? '5' : '3' ?>" aria-label="Indicadores do funil" data-kpis>
+    <section class="funnel-kpis funnel-kpis--<?= $admin ? '4' : '3' ?>" aria-label="Indicadores do funil" data-kpis>
         <article class="funnel-kpi">
             <span class="funnel-kpi__icon" aria-hidden="true">
-                <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-                    <path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>
-                </svg>
+                <img class="funnel-icon funnel-icon--light" src="<?= e(asset('icons/layers.png')) ?>" alt="" width="20" height="20">
             </span>
-            <p class="funnel-kpi__label">Negócios abertos</p>
+            <p class="funnel-kpi__label">Em aberto</p>
             <p class="funnel-kpi__value" data-kpi="abertos"><?= e((string) $indicadores['abertos']) ?></p>
         </article>
 
         <?php if ($admin): ?>
             <article class="funnel-kpi">
                 <span class="funnel-kpi__icon" aria-hidden="true">
-                    <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-                        <path d="M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
-                    </svg>
+                    <img class="funnel-icon funnel-icon--light" src="<?= e(asset('icons/dollar.png')) ?>" alt="" width="12" height="21">
                 </span>
-                <p class="funnel-kpi__label">Valor em aberto</p>
-                <p class="funnel-kpi__value" data-kpi="valor"><?= e(\App\Support\Money::format($indicadores['valor_aberto_centavos'] ?? 0)) ?></p>
+                <p class="funnel-kpi__label">Valor no funil</p>
+                <p class="funnel-kpi__value" data-kpi="valor"><?= e($valorCompacto($indicadores['valor_aberto_centavos'] ?? 0)) ?></p>
             </article>
-        <?php endif; ?>
 
-        <article class="funnel-kpi">
-            <span class="funnel-kpi__icon" aria-hidden="true">
-                <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-                    <circle cx="12" cy="12" r="8.5"/>
-                    <path d="M12 7.5V12l3 2"/>
-                </svg>
-            </span>
-            <p class="funnel-kpi__label">Atrasados</p>
-            <p class="funnel-kpi__value" data-kpi="atrasados"><?= e((string) $indicadores['atrasados']) ?></p>
-        </article>
-
-        <article class="funnel-kpi">
-            <span class="funnel-kpi__icon" aria-hidden="true">
-                <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-                    <circle cx="12" cy="12" r="8.5"/>
-                    <circle cx="12" cy="12" r="4.5"/>
-                    <circle cx="12" cy="12" r="1"/>
-                </svg>
-            </span>
-            <p class="funnel-kpi__label">Quentes (7 dias)</p>
-            <p class="funnel-kpi__value" data-kpi="quentes"><?= e((string) $indicadores['quentes']) ?></p>
-        </article>
-
-        <?php if ($admin): ?>
             <article class="funnel-kpi">
                 <span class="funnel-kpi__icon" aria-hidden="true">
-                    <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-                        <path d="M3 17l6-6 4 4 8-8"/>
-                    </svg>
+                    <img class="funnel-icon funnel-icon--light" src="<?= e(asset('icons/target.png')) ?>" alt="" width="19" height="19">
                 </span>
-                <p class="funnel-kpi__label">Ticket médio</p>
-                <p class="funnel-kpi__value" data-kpi="ticket">
-                    <?= $indicadores['ticket_medio_centavos'] === null ? '—' : e(\App\Support\Money::format($indicadores['ticket_medio_centavos'])) ?>
-                </p>
+                <p class="funnel-kpi__label">Previsão ponderada</p>
+                <p class="funnel-kpi__value" data-kpi="previsao"><?= e($valorCompacto($valorPonderado ?? 0)) ?></p>
+            </article>
+
+            <article class="funnel-kpi">
+                <span class="funnel-kpi__icon" aria-hidden="true">
+                    <img class="funnel-icon funnel-icon--light" src="<?= e(asset('icons/trend.png')) ?>" alt="" width="19" height="12">
+                </span>
+                <p class="funnel-kpi__label">Taxa de conversão</p>
+                <p class="funnel-kpi__value" data-kpi="conversao"><?= e($conversaoLabel) ?></p>
+            </article>
+        <?php else: ?>
+            <article class="funnel-kpi">
+                <span class="funnel-kpi__icon" aria-hidden="true">
+                    <img class="funnel-icon funnel-icon--light" src="<?= e(asset('icons/clock.png')) ?>" alt="" width="19" height="19">
+                </span>
+                <p class="funnel-kpi__label">Atrasados</p>
+                <p class="funnel-kpi__value" data-kpi="atrasados"><?= e((string) $indicadores['atrasados']) ?></p>
+            </article>
+
+            <article class="funnel-kpi">
+                <span class="funnel-kpi__icon" aria-hidden="true">
+                    <img class="funnel-icon funnel-icon--light" src="<?= e(asset('icons/zap.png')) ?>" alt="" width="17" height="21">
+                </span>
+                <p class="funnel-kpi__label">Quentes (7 dias)</p>
+                <p class="funnel-kpi__value" data-kpi="quentes"><?= e((string) $indicadores['quentes']) ?></p>
             </article>
         <?php endif; ?>
     </section>
 
     <div class="funnel-toolbar">
-        <div class="funnel-toolbar__title">
+        <button
+            class="funnel-toolbar__title"
+            type="button"
+            data-funnel-collapse
+            aria-expanded="true"
+            aria-controls="funnel-board"
+        >
             <span class="funnel-toolbar__icon" aria-hidden="true">
-                <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-                    <path d="M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
-                </svg>
+                <img class="funnel-icon" src="<?= e(asset('icons/funnel.png')) ?>" alt="" width="19" height="18">
             </span>
             <span>Funil de vendas</span>
-            <span class="funnel-toolbar__chevron" aria-hidden="true"></span>
-        </div>
+            <img class="funnel-toolbar__chevron" src="<?= e(asset('icons/chevronDown.png')) ?>" alt="" width="14" height="8" aria-hidden="true">
+        </button>
 
         <div class="funnel-actions">
             <details class="funnel-filter"<?= $temFiltros ? ' open' : '' ?>>
@@ -256,14 +230,16 @@ $tonsEtapa = [
                         </div>
                     </div>
 
-                    <label class="check funnel-filter__check">
-                        <input type="checkbox" name="prioridades" value="1"<?= $filtros['prioridades'] ? ' checked' : '' ?>>
-                        <span>Só prioridades</span>
-                    </label>
+                    <div class="funnel-filter__footer">
+                        <label class="check funnel-filter__check">
+                            <input type="checkbox" name="prioridades" value="1"<?= $filtros['prioridades'] ? ' checked' : '' ?>>
+                            <span>Só prioridades</span>
+                        </label>
 
-                    <div class="funnel-filter__actions">
-                        <button class="btn btn--primary" type="submit">Aplicar</button>
-                        <a class="btn btn--ghost" href="<?= e(url('/funil')) ?>">Limpar</a>
+                        <div class="funnel-filter__actions">
+                            <button class="btn btn--primary" type="submit">Aplicar</button>
+                            <a class="btn btn--ghost" href="<?= e(url('/funil')) ?>">Limpar</a>
+                        </div>
                     </div>
                 </form>
             </details>
@@ -299,7 +275,8 @@ $tonsEtapa = [
         </div>
     <?php endif; ?>
 
-    <div class="funnel-board" data-board aria-label="Negócios por etapa do funil">
+    <div class="funnel-board-wrap" data-board-wrap>
+        <div class="funnel-board" id="funnel-board" data-board aria-label="Negócios por etapa do funil">
         <?php foreach ($etapas as $etapa): ?>
             <?php
             $etapaValor = $etapa['value'];
@@ -309,8 +286,15 @@ $tonsEtapa = [
             $totalValorEtapa = $admin
                 ? array_sum(array_map(static fn (array $card): int => (int) ($card['valor_centavos'] ?? 0), $cards))
                 : null;
+            $totalPonderadoEtapa = $admin
+                ? (int) array_sum(array_map(
+                    static fn (array $card): int => (int) round(
+                        ((int) ($card['valor_centavos'] ?? 0) * (int) ($etapa['probabilidade'] ?? 0)) / 100
+                    ),
+                    $cards
+                ))
+                : null;
             $idTitulo = 'funnel-etapa-' . $etapaValor;
-            $tom = $tonsEtapa[$etapaValor] ?? 'p2';
             ?>
             <section
                 class="funnel-column"
@@ -324,7 +308,10 @@ $tonsEtapa = [
                         <div class="funnel-column__ident">
                             <h2 class="funnel-column__name" id="<?= e($idTitulo) ?>"><?= e($etapa['label']) ?></h2>
                             <?php if ($admin): ?>
-                                <p class="funnel-column__totals" data-column-totals><?= e(\App\Support\Money::format($totalValorEtapa ?? 0)) ?></p>
+                                <p class="funnel-column__totals" data-column-totals>
+                                    <?= e($valorCompacto($totalValorEtapa ?? 0)) ?>
+                                    <span>· pond. <?= e($valorCompacto($totalPonderadoEtapa ?? 0)) ?></span>
+                                </p>
                             <?php endif; ?>
                         </div>
                     </div>
@@ -341,120 +328,145 @@ $tonsEtapa = [
                             $card,
                             JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
                         ) ?: '{}';
-                        $secundario = $clienteSecundario($card);
-                        $responsavelNome = $nomeResponsavel($card);
                         $selectId = 'funnel-move-' . $cardId;
+                        $previsaoCard = (string) ($card['previsao_fechamento'] ?? '');
+                        $diasAtraso = null;
+
+                        if (($card['atrasado'] ?? false) === true && $previsaoCard !== '') {
+                            $diasAtraso = max(0, (int) (new DateTimeImmutable('today'))->diff(new DateTimeImmutable($previsaoCard))->days);
+                        }
+
+                        $accent = ($card['atrasado'] ?? false) === true
+                            ? 'risk'
+                            : ((($card['quente'] ?? false) === true) ? 'attn' : 'ok');
+                        $valorPonderadoCard = $admin
+                            ? (int) round(
+                                ((int) ($card['valor_centavos'] ?? 0) * (int) ($etapa['probabilidade'] ?? 0)) / 100
+                            )
+                            : null;
+                        $proximaTarefa = $card['proxima_tarefa'] ?? null;
+                        $rotuloProxima = $proximaTarefa === null
+                            ? 'Sem tarefa'
+                            : (((string) $proximaTarefa === date('Y-m-d'))
+                                ? 'Hoje'
+                                : (((string) $proximaTarefa === date('Y-m-d', strtotime('+1 day')))
+                                    ? 'Amanhã'
+                                    : date_br((string) $proximaTarefa)));
                         ?>
                         <article
-                            class="deal-card deal-card--<?= e($tom) ?>"
+                            class="deal-card deal-card--<?= e($accent) ?>"
                             data-card
                             data-id="<?= e((string) $cardId) ?>"
                             data-etapa="<?= e((string) $card['etapa']) ?>"
-                            data-previsao="<?= e((string) ($card['previsao_fechamento'] ?? '')) ?>"
+                            data-previsao="<?= e($previsaoCard) ?>"
                             data-deal-open-url="<?= e(url('/funil/negocios/' . $cardId . '?modal=1')) ?>"
                             <?= $admin ? 'data-valor="' . e((string) ($card['valor_centavos'] ?? '')) . '"' : '' ?>
                             data-deal="<?= e($cardJson) ?>"
                             draggable="true"
                             aria-labelledby="funnel-card-title-<?= e((string) $cardId) ?>"
                         >
-                            <div class="deal-card__top">
-                                <p class="deal-card__name" id="funnel-card-title-<?= e((string) $cardId) ?>">
-                                    <?= e((string) $card['titulo']) ?>
-                                </p>
+                            <div class="deal-card__accent" aria-hidden="true"></div>
+                            <div class="deal-card__body">
+                                <div class="deal-card__top">
+                                    <p class="deal-card__name" id="funnel-card-title-<?= e((string) $cardId) ?>">
+                                        <?= e((string) $card['titulo']) ?>
+                                    </p>
 
-                                <div class="deal-card__tools">
                                     <span
-                                        class="avatar deal-card__avatar"
-                                        title="<?= e($responsavelNome !== '' ? $responsavelNome : 'Responsável') ?>"
-                                        aria-label="Responsável: <?= e($responsavelNome !== '' ? $responsavelNome : 'não informado') ?>"
-                                    ><?= e((string) ($card['responsavel_iniciais'] ?? '?')) ?></span>
+                                        class="deal-card__health deal-card__health--<?= e($accent) ?>"
+                                        title="<?= e($accent === 'risk' ? 'Risco alto' : ($accent === 'attn' ? 'Atenção' : 'Saudável')) ?>"
+                                        aria-label="<?= e($accent === 'risk' ? 'Risco alto' : ($accent === 'attn' ? 'Atenção' : 'Saudável')) ?>"
+                                    ></span>
+                                </div>
 
-                                    <details class="deal-card__menu" data-card-menu>
-                                        <summary
-                                            class="deal-card__menu-button"
-                                            aria-label="Ações do negócio <?= e((string) $card['titulo']) ?>"
-                                            title="Ações do negócio"
-                                        >&#8942;</summary>
+                                <p class="deal-card__company"><?= e((string) ($card['cliente_nome'] ?? 'Cliente')) ?></p>
 
-                                        <div class="deal-card__menu-panel">
-                                            <a
-                                                class="deal-card__menu-item"
-                                                href="<?= e(url('/funil/negocios/' . $cardId . '?modal=1')) ?>"
-                                                data-deal-detail-open
-                                            >Abrir</a>
+                                <?php if ($admin): ?>
+                                    <p class="deal-card__value">
+                                        <strong><?= e($valorLabel($card['valor_centavos'] ?? null)) ?></strong>
+                                        <em>pond. <?= e($valorCompacto($valorPonderadoCard ?? 0)) ?></em>
+                                    </p>
+                                <?php endif; ?>
 
-                                            <?php if ($podeEditar): ?>
+                                <div class="deal-card__next">
+                                    <p class="deal-card__next-title">Próxima tarefa</p>
+                                    <p class="deal-card__next-date"><?= e($rotuloProxima) ?></p>
+                                    <?php if (($card['atrasado'] ?? false) === true): ?>
+                                        <span class="deal-card__late">
+                                            Atrasada<?= $diasAtraso !== null && $diasAtraso > 0 ? ' há ' . e((string) $diasAtraso) . ' dia' . ($diasAtraso === 1 ? '' : 's') : '' ?>
+                                        </span>
+                                    <?php endif; ?>
+                                </div>
+
+                                <div class="deal-card__foot">
+                                    <div class="deal-card__meta">
+                                        <span data-card-days><?= e((string) max(0, (int) ($card['dias_etapa'] ?? 0))) ?>d na etapa</span>
+                                        <span class="deal-card__origin"><?= e((string) ($card['origem_label'] ?? '')) ?></span>
+                                    </div>
+
+                                    <div class="deal-card__meta2">
+                                        <?php if (($card['quente'] ?? false) === true && ($card['atrasado'] ?? false) !== true): ?>
+                                            <span class="deal-card__hot">Quente</span>
+                                        <?php endif; ?>
+
+                                        <details class="deal-card__menu" data-card-menu>
+                                            <summary
+                                                class="deal-card__menu-button"
+                                                aria-label="Ações do negócio <?= e((string) $card['titulo']) ?>"
+                                                title="Ações do negócio"
+                                            >
+                                                <img class="deal-card__lock" src="<?= e(asset('icons/lock.png')) ?>" alt="" width="14" height="14">
+                                            </summary>
+
+                                            <div class="deal-card__menu-panel">
                                                 <a
                                                     class="deal-card__menu-item"
-                                                    href="<?= e(url('/funil?editar=' . $cardId)) ?>"
-                                                    data-edit-deal
-                                                >Editar</a>
-                                            <?php endif; ?>
+                                                    href="<?= e(url('/funil/negocios/' . $cardId . '?modal=1')) ?>"
+                                                    data-deal-detail-open
+                                                >Abrir</a>
 
-                                            <form
-                                                class="deal-card__move"
-                                                method="post"
-                                                action="<?= e(url('/funil/negocios/' . $cardId . '/etapa')) ?>"
-                                                data-move-form
-                                            >
-                                                <?= csrf_field() ?>
-                                                <label class="deal-card__move-label" for="<?= e($selectId) ?>">Mover para…</label>
-                                                <select id="<?= e($selectId) ?>" name="etapa" required>
-                                                    <option value="">Selecione</option>
-                                                    <?php foreach ($etapas as $destino): ?>
-                                                        <?php if ($destino['value'] === $card['etapa']) { continue; } ?>
-                                                        <option value="<?= e($destino['value']) ?>"><?= e($destino['label']) ?></option>
-                                                    <?php endforeach; ?>
-                                                </select>
-                                                <button class="deal-card__move-submit" type="submit">Mover</button>
-                                            </form>
+                                                <?php if ($podeEditar): ?>
+                                                    <a
+                                                        class="deal-card__menu-item"
+                                                        href="<?= e(url('/funil?editar=' . $cardId)) ?>"
+                                                        data-edit-deal
+                                                    >Editar</a>
+                                                <?php endif; ?>
 
-                                            <?php if ($podeExcluir): ?>
                                                 <form
-                                                    class="deal-card__delete"
+                                                    class="deal-card__move"
                                                     method="post"
-                                                    action="<?= e(url('/funil/negocios/' . $cardId . '/excluir')) ?>"
-                                                    data-delete-inline
-                                                    data-deal-title="<?= e((string) $card['titulo']) ?>"
+                                                    action="<?= e(url('/funil/negocios/' . $cardId . '/etapa')) ?>"
+                                                    data-move-form
                                                 >
                                                     <?= csrf_field() ?>
-                                                    <button class="deal-card__menu-item deal-card__menu-item--danger" type="submit">Excluir</button>
+                                                    <label class="deal-card__move-label" for="<?= e($selectId) ?>">Mover para…</label>
+                                                    <select id="<?= e($selectId) ?>" name="etapa" required>
+                                                        <option value="">Selecione</option>
+                                                        <?php foreach ($etapas as $destino): ?>
+                                                            <?php if ($destino['value'] === $card['etapa']) { continue; } ?>
+                                                            <option value="<?= e($destino['value']) ?>"><?= e($destino['label']) ?></option>
+                                                        <?php endforeach; ?>
+                                                    </select>
+                                                    <button class="deal-card__move-submit" type="submit">Mover</button>
                                                 </form>
-                                            <?php endif; ?>
-                                        </div>
-                                    </details>
+
+                                                <?php if ($podeExcluir): ?>
+                                                    <form
+                                                        class="deal-card__delete"
+                                                        method="post"
+                                                        action="<?= e(url('/funil/negocios/' . $cardId . '/excluir')) ?>"
+                                                        data-delete-inline
+                                                        data-deal-title="<?= e((string) $card['titulo']) ?>"
+                                                    >
+                                                        <?= csrf_field() ?>
+                                                        <button class="deal-card__menu-item deal-card__menu-item--danger" type="submit">Excluir</button>
+                                                    </form>
+                                                <?php endif; ?>
+                                            </div>
+                                        </details>
+                                    </div>
                                 </div>
-                            </div>
-
-                            <p class="deal-card__company">
-                                <strong><?= e((string) ($card['cliente_nome'] ?? 'Cliente')) ?></strong>
-                                <?php if ($secundario !== ''): ?>
-                                    <span><?= e($secundario) ?></span>
-                                <?php endif; ?>
-                            </p>
-
-                            <?php if ($admin): ?>
-                                <p class="deal-card__value"><?= e($valorLabel($card['valor_centavos'] ?? null)) ?></p>
-                            <?php endif; ?>
-
-                            <div class="deal-card__next">
-                                <span>
-                                    <?= e($card['proxima_tarefa'] !== null ? 'Próxima: ' . date_br((string) $card['proxima_tarefa']) : 'Sem tarefa') ?>
-                                </span>
-                                <small class="deal-card__due<?= ($card['atrasado'] ?? false) ? ' is-late' : '' ?>">
-                                    Previsão <?= e(date_br((string) ($card['previsao_fechamento'] ?? ''))) ?>
-                                </small>
-                            </div>
-
-                            <div class="deal-card__foot">
-                                <span data-card-days><?= e($rotuloDias((int) ($card['dias_etapa'] ?? 0))) ?></span>
-                                <span class="deal-card__source"><?= e((string) ($card['origem_label'] ?? '')) ?></span>
-
-                                <?php if (($card['atrasado'] ?? false) === true): ?>
-                                    <span class="deal-card__late">Atrasada</span>
-                                <?php elseif (($card['quente'] ?? false) === true): ?>
-                                    <span class="deal-card__hot">Quente</span>
-                                <?php endif; ?>
                             </div>
                         </article>
                     <?php endforeach; ?>
@@ -465,22 +477,10 @@ $tonsEtapa = [
                         </p>
                     <?php endif; ?>
                 </div>
-
-                <div class="funnel-column__footer">
-                    <?php if ($podeCriar): ?>
-                        <a
-                            class="funnel-card-add"
-                            href="<?= e(url('/funil?novo=1&etapa=' . $etapaValor)) ?>"
-                            data-new-deal
-                            data-stage="<?= e($etapaValor) ?>"
-                        >+ negócio</a>
-                    <?php endif; ?>
-                </div>
             </section>
         <?php endforeach; ?>
+        </div>
     </div>
-
-    <p class="funnel-preview">Os cards são atualizados em tempo real ao arrastar ou usar o menu.</p>
 
     <p class="sr-only" data-live aria-live="polite"></p>
     <div class="funnel-toasts" data-toasts aria-live="polite" aria-atomic="false"></div>

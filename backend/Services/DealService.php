@@ -73,7 +73,7 @@ final class DealService
 
     /**
      * @param array{responsavel?:int|null,cliente?:int|null,origem?:string|null,de?:string|null,ate?:string|null,prioridades?:bool} $filtros
-     * @return array{negocios:array<int, Negocio>,por_etapa:array<string, array<int, Negocio>>,total:int,totais_etapa:array<string,int>,ocultos:array<string,int>,indicadores:array{abertos:int,valor_aberto_centavos:?int,atrasados:int,quentes:int,ticket_medio_centavos:?int},filtros:array<string, mixed>}
+     * @return array{negocios:array<int, Negocio>,por_etapa:array<string, array<int, Negocio>>,total:int,totais_etapa:array<string,int>,ocultos:array<string,int>,indicadores:array{abertos:int,valor_aberto_centavos:?int,valor_ponderado_centavos:?int,atrasados:int,quentes:int,ticket_medio_centavos:?int,conversao:?float},filtros:array<string, mixed>}
      */
     public function listarFunnel(int $contaId, bool $admin, array $filtros = []): array
     {
@@ -96,6 +96,7 @@ final class DealService
         $atrasados = 0;
         $quentes = 0;
         $valorAberto = $admin ? 0 : null;
+        $valorPonderado = $admin ? 0 : null;
 
         foreach ($lista as $negocio) {
             $abertos++;
@@ -119,11 +120,47 @@ final class DealService
             if ($valorAberto !== null) {
                 $valorAberto += $negocio->valorCentavos ?? 0;
             }
+
+            if ($valorPonderado !== null) {
+                $valorPonderado += (int) round(
+                    (($negocio->valorCentavos ?? 0) * $negocio->etapa->probabilidade()) / 100
+                );
+            }
         }
 
         $ticketMedio = $valorAberto !== null && $abertos > 0
             ? intdiv($valorAberto, $abertos)
             : null;
+
+        $conversao = null;
+
+        if ($admin) {
+            $inicioMes = (new DateTimeImmutable('first day of this month'))->setTime(0, 0, 0);
+            $fimMes = $inicioMes->modify('+1 month');
+
+            $stmtConversao = $this->pdo->prepare(
+                "SELECT COALESCE(SUM(CASE WHEN status = 'ganho' THEN 1 ELSE 0 END), 0) AS ganhos,
+                        COALESCE(SUM(CASE WHEN status = 'perdido' THEN 1 ELSE 0 END), 0) AS perdidos
+                 FROM negocios
+                 WHERE conta_id = :conta_id
+                   AND status IN ('ganho', 'perdido')
+                   AND excluido_em IS NULL
+                   AND data_fechamento >= :inicio
+                   AND data_fechamento < :fim"
+            );
+            $stmtConversao->bindValue(':conta_id', $contaId, PDO::PARAM_INT);
+            $stmtConversao->bindValue(':inicio', $inicioMes->format('Y-m-d H:i:s'));
+            $stmtConversao->bindValue(':fim', $fimMes->format('Y-m-d H:i:s'));
+            $stmtConversao->execute();
+            $linhaConversao = $stmtConversao->fetch(PDO::FETCH_ASSOC);
+            $ganhos = (int) ($linhaConversao['ganhos'] ?? 0);
+            $perdidos = (int) ($linhaConversao['perdidos'] ?? 0);
+            $baseConversao = $ganhos + $perdidos;
+
+            if ($baseConversao > 0) {
+                $conversao = round(($ganhos / $baseConversao) * 100, 1);
+            }
+        }
 
         return [
             'negocios' => $lista,
@@ -134,9 +171,11 @@ final class DealService
             'indicadores' => [
                 'abertos' => $abertos,
                 'valor_aberto_centavos' => $valorAberto,
+                'valor_ponderado_centavos' => $valorPonderado,
                 'atrasados' => $atrasados,
                 'quentes' => $quentes,
                 'ticket_medio_centavos' => $ticketMedio,
+                'conversao' => $conversao,
             ],
             'filtros' => $filtros,
         ];

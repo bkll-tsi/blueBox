@@ -14,6 +14,19 @@ const brl = new Intl.NumberFormat('pt-BR', {
     maximumFractionDigits: 2,
 });
 
+const brlCompact = (cents) => 'R$' + new Intl.NumberFormat('pt-BR', {
+    maximumFractionDigits: 0,
+}).format(cents / 100);
+
+const stageWeights = {
+    prospeccao: 0.10,
+    qualificacao: 0.25,
+    envio_proposta: 0.40,
+    reuniao_agendada: 0.60,
+    negociacao: 0.80,
+    fechamento: 0.90,
+};
+
 const openDialog = (dialog, trigger = null) => {
     if (dialog === null || dialog === undefined || dialog.open) {
         return;
@@ -127,6 +140,103 @@ export function initFunnel() {
     const filterForm = root.querySelector('[data-funnel-filters]');
     const live = root.querySelector('[data-live]');
     const toasts = root.querySelector('[data-toasts]');
+    const collapseButton = root.querySelector('[data-funnel-collapse]');
+    const board = root.querySelector('[data-board]');
+    const boardWrap = root.querySelector('[data-board-wrap]') ?? (board !== null ? board.parentElement : null);
+
+    if (collapseButton !== null && board !== null && boardWrap !== null) {
+        let boardTransitionHandler = null;
+
+        const clearBoardTransition = () => {
+            if (boardTransitionHandler !== null) {
+                boardWrap.removeEventListener('transitionend', boardTransitionHandler);
+                boardTransitionHandler = null;
+            }
+        };
+
+        const clearBoardStyles = () => {
+            boardWrap.style.height = '';
+            boardWrap.style.overflow = '';
+            boardWrap.style.opacity = '';
+            boardWrap.style.transition = '';
+        };
+
+        const setBoardCollapsed = (collapsed, animate = true) => {
+            clearBoardTransition();
+
+            const shouldAnimate = animate
+                && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const startHeight = boardWrap.getBoundingClientRect().height;
+
+            root.classList.toggle('is-board-collapsed', collapsed);
+            collapseButton.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            collapseButton.setAttribute('aria-label', collapsed ? 'Expandir quadro do funil' : 'Recolher quadro do funil');
+            board.setAttribute('aria-hidden', collapsed ? 'true' : 'false');
+
+            if (!shouldAnimate) {
+                boardWrap.hidden = collapsed;
+                clearBoardStyles();
+                return;
+            }
+
+            boardWrap.hidden = false;
+            boardWrap.style.transition = 'none';
+            boardWrap.style.overflow = 'hidden';
+
+            if (collapsed) {
+                boardWrap.style.height = `${startHeight}px`;
+                boardWrap.style.opacity = '1';
+                void boardWrap.offsetHeight;
+
+                boardWrap.style.transition = 'height 340ms cubic-bezier(.22, 1, .36, 1), opacity 220ms ease';
+                requestAnimationFrame(() => {
+                    if (!root.classList.contains('is-board-collapsed')) {
+                        return;
+                    }
+
+                    boardWrap.style.height = '0px';
+                    boardWrap.style.opacity = '0';
+                });
+            } else {
+                boardWrap.style.height = 'auto';
+                boardWrap.style.opacity = '0';
+
+                const targetHeight = boardWrap.getBoundingClientRect().height;
+                boardWrap.style.height = '0px';
+                void boardWrap.offsetHeight;
+
+                boardWrap.style.transition = 'height 340ms cubic-bezier(.22, 1, .36, 1), opacity 240ms ease';
+                requestAnimationFrame(() => {
+                    if (root.classList.contains('is-board-collapsed')) {
+                        return;
+                    }
+
+                    boardWrap.style.height = `${targetHeight}px`;
+                    boardWrap.style.opacity = '1';
+                });
+            }
+
+            boardTransitionHandler = (event) => {
+                if (event.target !== boardWrap || event.propertyName !== 'height') {
+                    return;
+                }
+
+                clearBoardTransition();
+                clearBoardStyles();
+
+                if (root.classList.contains('is-board-collapsed')) {
+                    boardWrap.hidden = true;
+                }
+            };
+
+            boardWrap.addEventListener('transitionend', boardTransitionHandler);
+        };
+
+        setBoardCollapsed(false, false);
+        collapseButton.addEventListener('click', () => {
+            setBoardCollapsed(!root.classList.contains('is-board-collapsed'));
+        });
+    }
 
     // O componente de estado vazio é compartilhado e não recebe data-*; o CTA
     // de criação usa o mesmo modal dos demais botões.
@@ -258,6 +368,7 @@ export function initFunnel() {
         let late = 0;
         let hot = 0;
         let valueCents = 0;
+        let weightedCents = 0;
 
         const today = startOfToday();
         const sevenDays = addDays(today, 7);
@@ -267,12 +378,17 @@ export function initFunnel() {
             const count = column.querySelector('[data-column-count]');
             const total = column.querySelector('[data-column-totals]');
             const empty = column.querySelector('[data-empty]');
+            const stage = column.getAttribute('data-etapa') || '';
+            const weight = stageWeights[stage] ?? 0;
             let columnCents = 0;
+            let columnWeighted = 0;
 
             cards.forEach((card) => {
                 if (admin) {
                     const cents = Number.parseInt(card.getAttribute('data-valor') || '0', 10);
-                    columnCents += Number.isFinite(cents) ? cents : 0;
+                    const safeCents = Number.isFinite(cents) ? cents : 0;
+                    columnCents += safeCents;
+                    columnWeighted += Math.round(safeCents * weight);
                 }
             });
 
@@ -281,7 +397,7 @@ export function initFunnel() {
             }
 
             if (total !== null) {
-                total.textContent = brl.format(columnCents / 100);
+                total.textContent = `${brlCompact(columnCents)} · pond. ${brlCompact(columnWeighted)}`;
             }
 
             if (empty !== null) {
@@ -290,6 +406,7 @@ export function initFunnel() {
 
             open += cards.length;
             valueCents += columnCents;
+            weightedCents += columnWeighted;
         });
 
         root.querySelectorAll('[data-card]').forEach((card) => {
@@ -325,7 +442,8 @@ export function initFunnel() {
         setKpi('quentes', String(hot));
 
         if (admin) {
-            setKpi('valor', brl.format(valueCents / 100));
+            setKpi('valor', brlCompact(valueCents));
+            setKpi('previsao', brlCompact(weightedCents));
             setKpi('ticket', open > 0 ? brl.format(Math.floor(valueCents / open) / 100) : '—');
         }
     };

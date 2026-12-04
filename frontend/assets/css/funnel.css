@@ -32,10 +32,13 @@
 /* Filtros no dropdown já existente ----------------------------------------- */
 
 .funnel-filter__form {
-    width: 292px;
+    width: 424px;
     max-width: calc(100vw - 32px);
     max-height: calc(100vh - 170px);
-    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
     overflow-y: auto;
 }
 
@@ -44,7 +47,7 @@
 }
 
 .funnel-filter__form .field label {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
 }
 
@@ -58,19 +61,39 @@
 .funnel-filter__dates {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 12px;
+}
+
+.funnel-filter__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
 }
 
 .funnel-filter__check {
-    margin-top: 2px;
+    flex: 1 1 auto;
+    align-items: center;
+    width: auto;
+    margin-top: 0;
     font-size: 12px;
+    line-height: 1.35;
+}
+
+.funnel-filter__check input {
+    margin-top: 0;
+}
+
+.funnel-filter__check span {
+    white-space: nowrap;
 }
 
 .funnel-filter__actions {
     display: flex;
     justify-content: flex-end;
     gap: 6px;
-    margin-top: 2px;
+    margin-top: 0;
 }
 
 .funnel-filter__actions .btn {
@@ -79,11 +102,391 @@
     font-size: 12px;
 }
 
+/* KPIs do funil ------------------------------------------------------------ */
+
+.funnel-kpis {
+    gap: 12px;
+}
+
+.funnel-kpis--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.funnel-kpi {
+    min-height: 143px;
+    padding: 18px;
+}
+
+.funnel-kpi__icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: var(--bb-primary);
+}
+
+.funnel-icon {
+    display: block;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+.funnel-icon--light {
+    filter: brightness(0) invert(1);
+}
+
+.funnel-kpi__label {
+    margin: 14px 0 4px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.funnel-kpi__value {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.funnel-toolbar__icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+}
+
+/* Ajustes para os tamanhos do frame 02b ----------------------------------- */
+
+.funnel-toolbar {
+    margin: 20px 0 14px;
+    transition: margin-bottom .34s cubic-bezier(.22, 1, .36, 1);
+}
+
+.funnel-toolbar__title {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: var(--bb-heading);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+}
+
+.funnel-toolbar__title:hover {
+    color: var(--bb-primary);
+}
+
+.funnel-toolbar__title:focus-visible {
+    outline: 2px solid var(--bb-primary);
+    outline-offset: 4px;
+    border-radius: 6px;
+}
+
+.funnel-toolbar__chevron {
+    width: 14px;
+    height: 8px;
+    transform: none;
+    border: 0;
+    object-fit: contain;
+    transition: transform .15s ease;
+}
+
+.funnel-page.is-board-collapsed .funnel-toolbar__chevron {
+    transform: rotate(180deg);
+}
+
+.funnel-board-wrap {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow: visible;
+}
+
+.funnel-board-wrap[hidden] {
+    display: none;
+}
+
+.funnel-board-wrap > .funnel-board {
+    min-height: 0;
+}
+
+.funnel-page.is-board-collapsed .funnel-empty-global {
+    display: none;
+}
+
+.funnel-page.is-board-collapsed .funnel-toolbar {
+    margin-bottom: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .funnel-toolbar,
+    .funnel-toolbar__chevron {
+        transition: none;
+    }
+}
+
+.funnel-filter__button,
+.funnel-add {
+    min-height: 40px;
+}
+
+.funnel-column__head {
+    padding: 2px 4px 10px;
+}
+
+.funnel-column__totals span {
+    color: var(--bb-primary);
+}
+
+.funnel-column__count {
+    border-radius: 6px;
+    padding: 2px 8px;
+}
+
+.deal-card {
+    display: flex;
+    align-items: stretch;
+    min-height: 0;
+    overflow: hidden;
+    border-left: 0;
+    border-radius: 12px;
+    background: var(--bb-surface);
+    box-shadow: 0 1px 3px rgba(7, 17, 62, .08);
+    padding: 0;
+}
+
+.deal-card:hover {
+    box-shadow: 0 4px 14px rgba(7, 17, 62, .16);
+}
+
+.deal-card__accent {
+    flex: 0 0 4px;
+    width: 4px;
+    background: var(--bb-primary);
+}
+
+.deal-card--ok .deal-card__accent {
+    background: var(--bb-primary);
+}
+
+.deal-card--attn .deal-card__accent {
+    background: var(--bb-amber);
+}
+
+.deal-card--risk .deal-card__accent {
+    background: var(--bb-purple);
+}
+
+.deal-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    padding: 12px;
+}
+
+.deal-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.deal-card__name {
+    overflow: hidden;
+    margin: 0;
+    color: var(--bb-heading);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.deal-card__health {
+    flex: 0 0 12px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--bb-primary);
+}
+
+.deal-card__health--attn {
+    background: var(--bb-amber);
+}
+
+.deal-card__health--risk {
+    background: var(--bb-purple);
+}
+
+.deal-card__company {
+    overflow: hidden;
+    margin: 2px 0 0;
+    color: var(--bb-muted);
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.deal-card__company strong {
+    color: var(--bb-muted);
+    font-weight: 400;
+}
+
+.deal-card__value {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px;
+    margin: 8px 0 6px;
+    color: var(--bb-navy);
+    font-size: 13px;
+    line-height: 1.35;
+}
+
+.deal-card__value strong {
+    color: #07113E;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.deal-card__value em {
+    color: var(--bb-muted);
+    font-size: 10px;
+    font-style: normal;
+    font-weight: 500;
+}
+
+.deal-card__next {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    border-radius: 8px;
+    background: var(--bb-bg);
+    padding: 6px 8px;
+}
+
+.deal-card__next-title {
+    margin: 0;
+    color: var(--bb-heading);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.deal-card__next-date {
+    margin: 0;
+    color: var(--bb-muted);
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.35;
+}
+
+.deal-card__late {
+    align-self: flex-start;
+    margin-top: 1px;
+    border-radius: 6px;
+    background: var(--bb-purple);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.35;
+    padding: 2px 6px;
+}
+
+.deal-card__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 8px;
+    color: var(--bb-muted);
+    font-size: 10px;
+    line-height: 1.3;
+}
+
+.deal-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.deal-card__origin {
+    color: var(--bb-muted);
+}
+
+.deal-card__meta2 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+}
+
+.deal-card__hot {
+    border-radius: 6px;
+    background: var(--bb-amber);
+    color: #07113E;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.35;
+    padding: 2px 8px;
+}
+
+.deal-card__menu-button {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    background: var(--bb-sky);
+    color: var(--bb-primary);
+    font-size: 0;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.deal-card__menu-button:hover,
+.deal-card__menu[open] .deal-card__menu-button {
+    background: var(--bb-sky);
+    color: var(--bb-primary);
+}
+
+.deal-card__lock {
+    display: block;
+    width: 14px;
+    height: 14px;
+    object-fit: contain;
+}
+
+.funnel-column__footer,
+.funnel-preview {
+    display: none;
+}
+
+/* Responsivo do filtro ----------------------------------------------------- */
+
+@media (max-width: 900px) {
+    .funnel-kpis--4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767px) {
+    .funnel-filter__form {
+        width: min(424px, calc(100vw - 32px));
+        padding: 24px;
+    }
+}
+
 /* Ações que eram botões na prévia agora também podem ser links. */
 .funnel-add,
 .funnel-card-add {
     text-decoration: none;
 }
+
 
 /* Colunas ------------------------------------------------------------------ */
 
@@ -193,12 +596,15 @@
 }
 
 .deal-card__late {
+    align-self: flex-start;
+    margin-top: 1px;
     border-radius: 6px;
-    background: #FDECEA;
-    color: var(--bb-danger);
-    font-size: 10px;
+    background: var(--bb-purple);
+    color: #FFFFFF;
+    font-size: 11px;
     font-weight: 600;
-    padding: 2px 8px;
+    line-height: 1.35;
+    padding: 2px 6px;
 }
 
 .deal-card__menu {
@@ -216,19 +622,20 @@
 .deal-card__menu-button {
     display: grid;
     place-items: center;
-    width: 23px;
-    height: 23px;
-    border-radius: 6px;
-    color: var(--bb-muted);
-    font-size: 17px;
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    background: var(--bb-sky);
+    color: var(--bb-primary);
+    font-size: 0;
     line-height: 1;
     cursor: pointer;
 }
 
 .deal-card__menu-button:hover,
 .deal-card__menu[open] .deal-card__menu-button {
-    background: var(--bb-bg);
-    color: var(--bb-heading);
+    background: var(--bb-sky);
+    color: var(--bb-primary);
 }
 
 .deal-card__menu-panel {
