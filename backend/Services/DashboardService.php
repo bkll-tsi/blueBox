@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\DTO\DashboardData;
+use App\Models\Enums\EtapaNegocio;
 use App\Models\Usuario;
 use App\Repositories\DashboardRepository;
 use DateTimeImmutable;
@@ -32,6 +33,17 @@ final class DashboardService
         11 => 'novembro',
         12 => 'dezembro',
     ];
+
+    /**
+     * Meta mensal usada pelo bloco "KPIs do mês".
+     *
+     * Enquanto não existe configuração de meta por conta no schema, o valor
+     * fica centralizado em `app.dashboard_meta_centavos`.
+     */
+    private function metaMensalCentavos(): int
+    {
+        return max(0, (int) config('app.dashboard_meta_centavos', 41_600_000));
+    }
 
     private DashboardRepository $repository;
 
@@ -90,6 +102,59 @@ final class DashboardService
             $limite7
         );
 
+        $faturamentoSemanal = [];
+        $rankingVendedores = [];
+        $metaCentavos = null;
+
+        if ($admin) {
+            $metaCentavos = $this->metaMensalCentavos();
+            $rankingVendedores = $this->repository->rankingVendedores($contaId, $inicioSql, $fimSql);
+
+            foreach ($this->repository->faturamentoSemanal($contaId, $inicioSql, $fimSql) as $indice => $valor) {
+                $faturamentoSemanal[] = [
+                    'label' => 'S' . ($indice + 1),
+                    'valor_centavos' => $valor,
+                ];
+            }
+        }
+
+        $leadsSemanais = [];
+        foreach ($this->repository->leadsSemanais($contaId, $inicioSql, $fimSql) as $indice => $total) {
+            $leadsSemanais[] = [
+                'label' => 'S' . ($indice + 1),
+                'total' => $total,
+            ];
+        }
+
+        $etapasAbertas = [];
+        $contagemEtapas = $this->repository->etapasAbertas($contaId);
+        $maiorGargalo = null;
+        $maiorTotal = 0;
+
+        foreach (EtapaNegocio::cases() as $etapa) {
+            $total = (int) ($contagemEtapas[$etapa->value] ?? 0);
+            $etapasAbertas[] = [
+                'label' => $etapa->label(),
+                'total' => $total,
+            ];
+
+            if ($total > $maiorTotal) {
+                $maiorTotal = $total;
+                $maiorGargalo = $etapa->label();
+            }
+        }
+
+        $servicos = $this->repository->servicosResumo($contaId);
+        $tempoResposta = [];
+        $rotulosDias = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex'];
+
+        foreach ($this->repository->tempoRespostaSemanal($contaId, $inicioSql, $fimSql) as $indice => $minutos) {
+            $tempoResposta[] = [
+                'label' => $rotulosDias[$indice],
+                'minutos' => $minutos,
+            ];
+        }
+
         return new DashboardData(
             admin: $admin,
             periodoLabel: self::MESES[(int) $agora->format('n')] . ' de ' . $agora->format('Y'),
@@ -105,6 +170,17 @@ final class DashboardService
             fechamentosProximos: $inteligencia['fechamentos_proximos'],
             motivosPerda: $inteligencia['motivos'],
             atividades: $this->repository->atividadesDoDia($contaId, $inicioDia, $fimDia, $agora),
+            faturamentoSemanal: $faturamentoSemanal,
+            leadsSemanais: $leadsSemanais,
+            etapasAbertas: $etapasAbertas,
+            metaCentavos: $metaCentavos,
+            cicloMedioDias: $this->repository->cicloMedioVenda($contaId, $limite90),
+            maiorGargalo: $maiorGargalo,
+            rankingVendedores: $rankingVendedores,
+            servicosEmExecucao: $servicos['em_execucao'],
+            servicosAgendados: $servicos['agendados'],
+            servicosTotal: $servicos['total'],
+            tempoResposta: $tempoResposta,
         );
     }
 }

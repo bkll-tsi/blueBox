@@ -18,6 +18,11 @@ final readonly class DashboardData
     /**
      * @param array<int, DashboardActivity> $atividades
      * @param array<int, DashboardLossReason> $motivosPerda
+     * @param array<int, array{label:string,valor_centavos:int}> $faturamentoSemanal
+     * @param array<int, array{label:string,total:int}> $leadsSemanais
+     * @param array<int, array{label:string,total:int}> $etapasAbertas
+     * @param array<int, array{nome:string,total_centavos:int}> $rankingVendedores
+     * @param array<int, array{label:string,minutos:?int}> $tempoResposta
      */
     public function __construct(
         public bool $admin,
@@ -34,6 +39,17 @@ final readonly class DashboardData
         public int $fechamentosProximos,
         public array $motivosPerda,
         public array $atividades,
+        public array $faturamentoSemanal = [],
+        public array $leadsSemanais = [],
+        public array $etapasAbertas = [],
+        public ?int $metaCentavos = null,
+        public ?int $cicloMedioDias = null,
+        public ?string $maiorGargalo = null,
+        public array $rankingVendedores = [],
+        public int $servicosEmExecucao = 0,
+        public int $servicosAgendados = 0,
+        public int $servicosTotal = 0,
+        public array $tempoResposta = [],
     ) {}
 
     /**
@@ -57,6 +73,14 @@ final readonly class DashboardData
                 static fn (DashboardActivity $atividade): array => $atividade->toArray(),
                 $this->atividades
             ),
+            'leads_semanais' => $this->leadsSemanais,
+            'etapas_abertas' => $this->etapasAbertas,
+            'ciclo_medio_dias' => $this->cicloMedioDias,
+            'maior_gargalo' => $this->maiorGargalo,
+            'servicos_em_execucao' => $this->servicosEmExecucao,
+            'servicos_agendados' => $this->servicosAgendados,
+            'servicos_total' => $this->servicosTotal,
+            'tempo_resposta' => $this->tempoResposta,
         ];
 
         if (!$this->admin) {
@@ -70,6 +94,10 @@ final readonly class DashboardData
         $data['ticket_medio'] = Money::decimal($this->ticketMedioCentavos);
         $data['previsao_centavos'] = $this->previsaoCentavos;
         $data['previsao'] = Money::decimal($this->previsaoCentavos);
+        $data['faturamento_semanal'] = $this->faturamentoSemanal;
+        $data['meta_centavos'] = $this->metaCentavos;
+        $data['meta'] = Money::decimal($this->metaCentavos);
+        $data['ranking_vendedores'] = $this->rankingVendedores;
 
         return $data;
     }

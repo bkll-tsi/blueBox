@@ -38,6 +38,7 @@ final class DashboardController
 
         View::render('app.painel', [
             'pageTitle' => 'Painel — Blue Box',
+            'bodyClass' => 'app-body--painel',
             'usuario' => $usuario,
             'dashboard' => $this->service->montar($usuario),
             'aprovacoes' => $this->proposals->atividadesAprovacao($usuario),

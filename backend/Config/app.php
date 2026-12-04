@@ -13,6 +13,7 @@ return [
     'url' => rtrim((string) (getenv('BLUEBOX_APP_URL') ?: 'http://localhost/blueBox'), '/'),
     'timezone' => 'America/Sao_Paulo',
     'trial_days' => 14,
+    'dashboard_meta_centavos' => 41_600_000,
     'email_code_minutes' => 30,
     'email_code_attempts' => 5,
     'email_code_resend_per_day' => 5,
