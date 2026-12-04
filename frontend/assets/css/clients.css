@@ -63,6 +63,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-end;
     gap: 10px;
 }
 
@@ -398,7 +399,7 @@
 /* Modais ------------------------------------------------------------------- */
 
 .clients-dialog {
-    width: min(100% - 32px, 720px);
+    width: min(100% - 32px, 840px);
     max-height: calc(100vh - 40px);
     border: 0;
     border-radius: var(--bb-radius-lg);
@@ -499,7 +500,7 @@
 
 .clients-form-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, .7fr) minmax(0, .3fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, .85fr) minmax(140px, .55fr);
     gap: 12px;
 }
 

@@ -1,0 +1,169 @@
+/* Campos Cidade/UF com busca de municípios (mesmo comportamento do cadastro). */
+
+.city-uf {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 96px;
+    gap: 12px;
+    align-items: start;
+    min-width: 0;
+}
+
+.city-uf--wide {
+    grid-column: 1 / -1;
+}
+
+.city-uf--single {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.city-uf__field {
+    position: relative;
+    min-width: 0;
+}
+
+.city-uf__control {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.city-uf__control input {
+    padding-right: 36px;
+    cursor: pointer;
+}
+
+.city-uf__chevron {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    background-color: var(--bb-muted);
+    -webkit-mask: url('../icons/chevronDown.png') center / contain no-repeat;
+    mask: url('../icons/chevronDown.png') center / contain no-repeat;
+    pointer-events: none;
+    transform: translateY(-50%);
+    transition: transform .16s ease;
+}
+
+.city-uf.is-open .city-uf__chevron {
+    transform: translateY(-50%) rotate(180deg);
+}
+
+.city-uf__uf-field input {
+    cursor: default;
+}
+
+.city-uf__uf-field input[readonly] {
+    color: var(--bb-navy);
+    -webkit-text-fill-color: var(--bb-navy);
+    opacity: 1;
+}
+
+.city-uf__control input:disabled,
+.city-uf__uf-field input:disabled {
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+.city-uf__panel {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--bb-border);
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 12px 28px rgba(7, 17, 62, .14);
+}
+
+.city-uf__panel[hidden] {
+    display: none;
+}
+
+/*
+ * Dentro de diálogos o painel entra no fluxo do formulário. Assim ele respeita
+ * o rodapé de ações do modal e o conteúdo não é cortado pelo overflow do
+ * próprio dialog.
+ */
+dialog .city-uf__panel {
+    position: static;
+    width: 100%;
+    margin-top: 4px;
+    box-shadow: 0 8px 20px rgba(7, 17, 62, .12);
+}
+
+dialog .city-uf__list {
+    max-height: 190px;
+}
+
+.city-uf__search-wrap {
+    padding: 8px;
+    border-bottom: 1px solid #EEF0F7;
+}
+
+.city-uf__search {
+    width: 100%;
+    height: 36px;
+    border: 1px solid var(--bb-border);
+    border-radius: 6px;
+    background: #fff;
+    padding: 0 10px;
+    color: var(--bb-navy);
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+.city-uf__search:focus {
+    border-color: var(--bb-primary);
+    box-shadow: 0 0 0 3px rgba(78, 85, 185, .12);
+}
+
+.city-uf__list {
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 4px;
+}
+
+.city-uf__option {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    padding: 9px 10px;
+    color: var(--bb-navy);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+}
+
+.city-uf__option:hover,
+.city-uf__option:focus-visible,
+.city-uf__option.is-selected {
+    background: #F2F4FC;
+    color: var(--bb-primary);
+    outline: none;
+}
+
+.city-uf__empty {
+    margin: 0;
+    padding: 12px;
+    color: var(--bb-muted);
+    font-size: 12px;
+    line-height: 1.4;
+    text-align: center;
+}
+
+@media (max-width: 560px) {
+    .city-uf {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

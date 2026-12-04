@@ -139,6 +139,23 @@ const fillForm = (form, data) => {
             input.value = data[field] ?? '';
         }
     });
+
+    const cityUf = form.querySelector('[data-city-uf]');
+
+    if (cityUf !== null) {
+        const city = cityUf.querySelector('[data-city-uf-city-display]');
+        const uf = cityUf.querySelector('[data-city-uf-uf-display]');
+
+        if (city instanceof HTMLInputElement) {
+            city.value = data.cidade ?? '';
+        }
+
+        if (uf instanceof HTMLInputElement) {
+            uf.value = data.uf ?? '';
+        }
+
+        cityUf.dispatchEvent(new CustomEvent('cityuf:refresh', { bubbles: true }));
+    }
 };
 
 const focusFirst = (dialog) => {
