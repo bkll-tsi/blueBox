@@ -70,7 +70,7 @@ $authVariant = 'password';
 
         <p class="recovery-support">
             Não lembra o e-mail cadastrado?
-            <a href="mailto:suporte@bluebox.com.br">Fale com o suporte</a>
+            <a href="mailto:naoresponda.bluebox@gmail.com">Fale com o suporte</a>
         </p>
     </div>
 </div>
