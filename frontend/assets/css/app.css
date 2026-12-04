@@ -55,6 +55,35 @@ a:hover {
     color: var(--bb-primary-hover);
 }
 
+/* Animação compartilhada dos dropdowns ------------------------------------- */
+
+@keyframes bb-dropdown-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px) scale(.985);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    details[open] > .app-notifications__menu,
+    details[open] > .app-user__menu,
+    details[open] > .painel-shortcuts,
+    .funnel-filter[open] .funnel-filter__menu,
+    .deal-card__menu[open] .deal-card__menu-panel,
+    .clients-filters[open] .clients-filters__panel,
+    .city-uf.is-open .city-uf__panel,
+    .services-select.is-open .services-select__panel,
+    .signup-dropdown.is-open .signup-dropdown__panel {
+        animation: bb-dropdown-in .2s cubic-bezier(.22, 1, .36, 1);
+        transform-origin: top right;
+    }
+}
+
 :focus-visible {
     outline: 2px solid var(--bb-primary);
     outline-offset: 2px;
@@ -768,14 +797,25 @@ body[data-sidebar="collapsed"] .app-sidebar {
     height: 36px;
     border: 0;
     border-radius: 8px;
-    background: var(--bb-sky);
+    background: transparent;
     color: var(--bb-primary);
     cursor: pointer;
     transition: background .15s ease;
 }
 
+.app-header__toggle[aria-expanded="true"] {
+    background: var(--bb-sky);
+}
+
 .app-header__toggle:hover {
     background: #B7D7FD;
+}
+
+.app-header__toggle img {
+    display: block;
+    width: 18px;
+    height: 12px;
+    object-fit: contain;
 }
 
 .app-header__toggle:focus-visible {

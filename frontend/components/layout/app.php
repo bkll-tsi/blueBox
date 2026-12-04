@@ -34,6 +34,11 @@ if ($usuario instanceof \App\Models\Usuario) {
     $notificacoes = $notificacaoService->recentes($usuario->id, $usuario->contaId);
     $notificacoesNaoLidas = $notificacaoService->contarNaoLidas($usuario->id, $usuario->contaId);
 }
+
+$bodyClassAttr = isset($bodyClass) ? (string) $bodyClass : '';
+$sidebarPadrao = (str_contains($bodyClassAttr, 'app-body--painel') || str_contains($bodyClassAttr, 'app-body--funnel'))
+    ? 'collapsed'
+    : 'expanded';
 ?>
 <!doctype html>
 <html lang="pt-BR">
@@ -44,7 +49,7 @@ if ($usuario instanceof \App\Models\Usuario) {
     <title><?= e($title) ?></title>
     <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
 </head>
-<body class="app-body<?= isset($bodyClass) && $bodyClass !== '' ? ' ' . e((string) $bodyClass) : '' ?>" data-sidebar="expanded">
+<body class="app-body<?= $bodyClassAttr !== '' ? ' ' . e($bodyClassAttr) : '' ?>" data-sidebar="<?= e($sidebarPadrao) ?>">
 <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
 
 <div class="app-layout">

@@ -13,10 +13,8 @@ use App\Support\Navigation;
 /** @var \App\Models\Usuario|null $usuario */
 ?>
 <header class="app-header">
-    <button class="app-header__toggle" type="button" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="true" aria-label="Recolher menu">
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false">
-            <path d="M3 4.5H15M3 9H15M3 13.5H15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+    <button class="app-header__toggle" type="button" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="false" aria-label="Abrir menu">
+        <img src="<?= e(asset('icons/menu.png')) ?>" alt="" width="18" height="12">
     </button>
 
     <a class="app-header__brand" href="<?= e(url('/painel')) ?>" aria-label="Blue Box — painel">
