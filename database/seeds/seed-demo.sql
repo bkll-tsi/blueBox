@@ -30,6 +30,7 @@ EXECUTE stmt_limpa_funil;
 DEALLOCATE PREPARE stmt_limpa_funil;
 
 DELETE FROM negocio_comentarios WHERE conta_id IN (1, 2, 3);
+DELETE FROM notificacoes WHERE conta_id IN (1, 2, 3);
 DELETE FROM motivos_perda WHERE conta_id IN (1, 2, 3);
 DELETE FROM porte_historico WHERE conta_id IN (1, 2, 3);
 DELETE FROM execucoes_servico WHERE conta_id IN (1, 2, 3);

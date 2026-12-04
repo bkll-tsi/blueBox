@@ -13,7 +13,8 @@ Arquivos:
 
 1. Banco de desenvolvimento com o schema da Etapa 0 importado.
 2. Migrations aplicadas (clientes, serviços, funil, tarefas, documentos,
-   propostas, interações, pessoas, execuções e histórico de porte).
+   propostas, interações, pessoas, comentários, notificações, motivos de perda,
+   execuções e histórico de porte).
 3. IDs 1–13 livres em `contas` e nas tabelas filhas. O seed usa IDs fixos;
    em uma base com outros dados nesses IDs, use um banco de desenvolvimento
    vazio ou remova apenas os registros conflitantes.
