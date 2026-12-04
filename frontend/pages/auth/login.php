@@ -119,7 +119,7 @@ $authVariant = 'login';
 
         <div class="login-divider">
             <p class="login-divider__label">Ou inicie a sessão com</p>
-            <button class="login-google" type="button" aria-label="Entrar com Google">
+            <button class="login-google" type="button" disabled aria-disabled="true" aria-label="Entrar com Google">
                 <span class="login-google__glyph" aria-hidden="true"></span>
             </button>
         </div>
