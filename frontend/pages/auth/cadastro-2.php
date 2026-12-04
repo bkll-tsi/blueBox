@@ -12,9 +12,9 @@ $firstError = first_error_field($errors);
 $generalError = (string) ($errors['geral'] ?? '');
 $porte = (string) ($old['porte'] ?? 'MEI');
 $ramos = Enums::ramos();
-$ramo = Enums::normalizeRamo((string) ($old['ramo_atividade'] ?? 'Prestação de Serviços'));
-if (!in_array($ramo, $ramos, true)) {
-    $ramo = 'Prestação de Serviços';
+$ramo = Enums::normalizeRamo((string) ($old['ramo_atividade'] ?? ''));
+if ($ramo !== '' && !in_array($ramo, $ramos, true)) {
+    $ramo = '';
 }
 $cidade = (string) ($old['cidade'] ?? '');
 $uf = (string) ($old['uf'] ?? '');
@@ -70,13 +70,13 @@ $porteHints = [
                     inputmode="numeric"
                     placeholder="00.000.000/0000-00"
                     data-mask="cnpj"
+                    data-signup-validate="cnpj"
                     <?= $firstError === 'cnpj' ? 'autofocus' : '' ?>
-                    <?= has_error($errors, 'cnpj') ? 'aria-invalid="true" aria-describedby="cnpj-error"' : '' ?>
+                    <?= has_error($errors, 'cnpj') ? 'aria-invalid="true"' : '' ?>
+                    aria-describedby="cnpj-error"
                 >
             </div>
-            <?php if (has_error($errors, 'cnpj')): ?>
-                <p class="signup-error" id="cnpj-error" role="alert"><?= e(error_for($errors, 'cnpj')) ?></p>
-            <?php endif; ?>
+            <p class="signup-error" id="cnpj-error" role="alert" data-signup-error<?= has_error($errors, 'cnpj') ? '' : ' hidden' ?>><?= e(has_error($errors, 'cnpj') ? error_for($errors, 'cnpj') : 'CNPJ inválido.') ?></p>
         </div>
 
         <div class="signup-field<?= has_error($errors, 'nome_empresa') ? ' signup-field--error' : '' ?>">
@@ -91,13 +91,13 @@ $porteHints = [
                     placeholder="Blue Box Ltda."
                     maxlength="160"
                     autocomplete="organization"
+                    data-signup-validate="companyName"
                     <?= $firstError === 'nome_empresa' ? 'autofocus' : '' ?>
-                    <?= has_error($errors, 'nome_empresa') ? 'aria-invalid="true" aria-describedby="nome_empresa-error"' : '' ?>
+                    <?= has_error($errors, 'nome_empresa') ? 'aria-invalid="true"' : '' ?>
+                    aria-describedby="nome_empresa-error"
                 >
             </div>
-            <?php if (has_error($errors, 'nome_empresa')): ?>
-                <p class="signup-error" id="nome_empresa-error" role="alert"><?= e(error_for($errors, 'nome_empresa')) ?></p>
-            <?php endif; ?>
+            <p class="signup-error" id="nome_empresa-error" role="alert" data-signup-error<?= has_error($errors, 'nome_empresa') ? '' : ' hidden' ?>><?= e(has_error($errors, 'nome_empresa') ? error_for($errors, 'nome_empresa') : 'Informe o nome da empresa.') ?></p>
         </div>
     </div>
 
@@ -107,6 +107,7 @@ $porteHints = [
             <div
                 class="signup-dropdown"
                 data-dropdown
+                data-signup-select="segment"
             >
                 <div
                     class="signup-control signup-dropdown__control"
@@ -116,6 +117,8 @@ $porteHints = [
                     aria-haspopup="listbox"
                     aria-expanded="false"
                     aria-labelledby="segmento-label"
+                    aria-describedby="segmento-error"
+                    <?= has_error($errors, 'segmento') ? 'aria-invalid="true"' : '' ?>
                 >
                     <input
                         class="signup-dropdown__value"
@@ -145,13 +148,15 @@ $porteHints = [
                 </div>
             </div>
             <?php if (has_error($errors, 'segmento')): ?>
-                <p class="signup-error" id="segmento-error" role="alert"><?= e(error_for($errors, 'segmento')) ?></p>
+                <p class="signup-error" id="segmento-error" role="alert" data-signup-error><?= e(error_for($errors, 'segmento')) ?></p>
+            <?php else: ?>
+                <p class="signup-error" id="segmento-error" role="alert" data-signup-error hidden>Selecione o segmento.</p>
             <?php endif; ?>
         </div>
 
         <div class="signup-field<?= has_error($errors, 'ramo_atividade') ? ' signup-field--error' : '' ?>">
             <label class="signup-label" id="ramo-label">Ramo de atividade</label>
-            <div class="signup-dropdown" data-dropdown>
+            <div class="signup-dropdown" data-dropdown data-signup-select="ramo">
                 <div
                     class="signup-control signup-dropdown__control"
                     data-dropdown-toggle
@@ -160,6 +165,8 @@ $porteHints = [
                     aria-haspopup="listbox"
                     aria-expanded="false"
                     aria-labelledby="ramo-label"
+                    aria-describedby="ramo_atividade-error"
+                    <?= has_error($errors, 'ramo_atividade') ? 'aria-invalid="true"' : '' ?>
                 >
                     <input
                         class="signup-dropdown__value"
@@ -189,7 +196,9 @@ $porteHints = [
                 </div>
             </div>
             <?php if (has_error($errors, 'ramo_atividade')): ?>
-                <p class="signup-error" id="ramo_atividade-error" role="alert"><?= e(error_for($errors, 'ramo_atividade')) ?></p>
+                <p class="signup-error" id="ramo_atividade-error" role="alert" data-signup-error><?= e(error_for($errors, 'ramo_atividade')) ?></p>
+            <?php else: ?>
+                <p class="signup-error" id="ramo_atividade-error" role="alert" data-signup-error hidden>Selecione o ramo de atividade.</p>
             <?php endif; ?>
         </div>
     </div>
@@ -225,6 +234,7 @@ $porteHints = [
                 class="signup-dropdown"
                 data-dropdown
                 data-dropdown-city
+                data-signup-select="city"
                 data-source-url="<?= e(asset('data/municipios.json')) ?>"
             >
                 <div
@@ -235,6 +245,8 @@ $porteHints = [
                     aria-haspopup="listbox"
                     aria-expanded="false"
                     aria-labelledby="cidade-label"
+                    aria-describedby="cidade-error"
+                    <?= has_error($errors, 'cidade') ? 'aria-invalid="true"' : '' ?>
                 >
                     <span class="signup-icon signup-icon--pin" aria-hidden="true"></span>
                     <input
@@ -264,11 +276,13 @@ $porteHints = [
                 </div>
             </div>
             <?php if (has_error($errors, 'cidade')): ?>
-                <p class="signup-error" id="cidade-error" role="alert"><?= e(error_for($errors, 'cidade')) ?></p>
+                <p class="signup-error" id="cidade-error" role="alert" data-signup-error><?= e(error_for($errors, 'cidade')) ?></p>
+            <?php else: ?>
+                <p class="signup-error" id="cidade-error" role="alert" data-signup-error hidden>Informe a cidade.</p>
             <?php endif; ?>
         </div>
 
-        <div class="signup-field<?= has_error($errors, 'uf') ? ' signup-field--error' : '' ?>">
+        <div class="signup-field<?= has_error($errors, 'uf') ? ' signup-field--error' : '' ?>" data-signup-uf>
             <label class="signup-label" for="uf">UF</label>
             <div class="signup-control signup-control--disabled">
                 <input
@@ -278,12 +292,14 @@ $porteHints = [
                     placeholder="UF"
                     disabled
                     data-uf-display
-                    <?= has_error($errors, 'uf') ? 'aria-invalid="true" aria-describedby="uf-error"' : '' ?>
+                    <?= has_error($errors, 'uf') ? 'aria-invalid="true" aria-describedby="uf-error"' : 'aria-describedby="uf-error"' ?>
                 >
             </div>
             <input type="hidden" name="uf" value="<?= e($uf) ?>" data-uf-hidden>
             <?php if (has_error($errors, 'uf')): ?>
-                <p class="signup-error" id="uf-error" role="alert"><?= e(error_for($errors, 'uf')) ?></p>
+                <p class="signup-error" id="uf-error" role="alert" data-signup-error><?= e(error_for($errors, 'uf')) ?></p>
+            <?php else: ?>
+                <p class="signup-error" id="uf-error" role="alert" data-signup-error hidden>Selecione a UF.</p>
             <?php endif; ?>
         </div>
     </div>
