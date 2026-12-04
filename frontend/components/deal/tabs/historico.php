@@ -31,6 +31,7 @@ use App\Models\Usuario;
 $comentarios = $comentarios ?? [];
 $mencoes = $mencoes ?? [];
 $comentariosUrl = $comentariosUrl ?? url('/funil/negocios/' . $negocioId . '/comentarios');
+$documentosUrl = $documentosUrl ?? (isset($negocioId) ? url('/funil/negocios/' . $negocioId . '/documentos') : '');
 $historicoTabUrl = $historicoTabUrl ?? url('/funil/negocios/' . $negocioId . '/historico/aba');
 $historicoModo = $historicoModo ?? 'completo';
 $historicoItens = $historicoItens ?? [];
@@ -118,7 +119,7 @@ $iconeLista = asset('icons/menu.png');
 $iconeLink = asset('icons/link.png');
 $iconeAnexo = asset('icons/upload.png');
 $iconeUsuario = asset('icons/user.png');
-$iconeFechar = asset('icons/close.svg');
+$iconeFechar = asset('icons/x.png');
 ?>
 <link rel="stylesheet" href="<?= e(asset('css/deal-history.css')) ?>">
 
@@ -155,6 +156,7 @@ $iconeFechar = asset('icons/close.svg');
         method="post"
         action="<?= e($comentariosUrl) ?>"
         data-comment-form
+        data-docs-url="<?= e($documentosUrl) ?>"
     >
         <?= csrf_field() ?>
         <input type="hidden" name="conteudo" value="" data-comment-value>
@@ -212,7 +214,7 @@ $iconeFechar = asset('icons/close.svg');
                 data-empty="1"
             ></div>
 
-            <input type="file" hidden data-comment-file>
+            <input type="file" hidden data-comment-file accept=".pdf,.png,.jpg,.jpeg,.docx,application/pdf,image/png,image/jpeg,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
         </div>
 
         <div class="deal-comment-form__footer">
@@ -245,6 +247,7 @@ $iconeFechar = asset('icons/close.svg');
 
                         $nomeMembro = trim($membro->nome . ' ' . $membro->sobrenome);
                         $nomeMembro = $nomeMembro !== '' ? $nomeMembro : $membro->email;
+                        $mencaoUrl = url('/funil?responsavel=' . $membro->id);
                         $partesMembro = preg_split('/\s+/u', $nomeMembro) ?: [];
                         $iniciaisMembro = mb_strtoupper(
                             (isset($partesMembro[0]) ? mb_substr($partesMembro[0], 0, 1, 'UTF-8') : '')
@@ -259,6 +262,8 @@ $iconeFechar = asset('icons/close.svg');
                                 class="deal-comment-mention"
                                 data-comment-mention-option
                                 data-mention-name="<?= e($nomeMembro) ?>"
+                                data-mention-href="<?= e($mencaoUrl) ?>"
+                                data-mention-user-id="<?= e((string) $membro->id) ?>"
                             >
                                 <span class="deal-comment-mention__avatar" aria-hidden="true"><?= e($iniciaisMembro) ?></span>
                                 <span class="deal-comment-mention__info">
@@ -375,7 +380,7 @@ $iconeFechar = asset('icons/close.svg');
             <header class="deal-history__dialog-head">
                 <h2 class="deal-history__dialog-title" id="comment-delete-title">Excluir comentário</h2>
                 <button class="deal-history__dialog-close" type="button" data-comment-delete-cancel aria-label="Fechar">
-                    <img src="<?= e($iconeFechar) ?>" alt="" width="16" height="16">
+                    <img class="icon-x" src="<?= e($iconeFechar) ?>" alt="" width="16" height="16">
                 </button>
             </header>
 

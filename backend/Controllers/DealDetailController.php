@@ -196,6 +196,7 @@ final class DealDetailController
             'historicoModo' => 'completo',
             'comentarios' => $comentarios,
             'comentariosUrl' => $comentariosUrl,
+            'documentosUrl' => $tabBase . '/documentos',
             'mencoes' => $mencoes,
             'tasksUrl' => $this->moduloDisponivel('deal-tasks.php') ? $tabBase . '/tarefas' : null,
             'actionsUrl' => $this->moduloDisponivel('deal-outcome.php') ? $tabBase . '/acoes' : null,
@@ -252,6 +253,7 @@ final class DealDetailController
         $historicoModo = 'completo';
         $comentarios = $this->comentarios->listar($negocioId, $contaId);
         $comentariosUrl = url('/funil/negocios/' . $negocioId . '/comentarios');
+        $documentosUrl = url('/funil/negocios/' . $negocioId . '/documentos');
         $mencoes = $this->comentarios->mencionaveis($contaId, $usuario->id);
 
         ob_start();

@@ -129,6 +129,23 @@ const insertText = (editor, text) => {
     document.execCommand('insertText', false, text);
 };
 
+const escapeHtml = (value) => String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+const insertHtml = (editor, html) => {
+    if (!(editor instanceof HTMLElement)) {
+        return;
+    }
+
+    editor.focus();
+    placeCaretAtEndIfOutside(editor);
+    document.execCommand('insertHTML', false, html);
+};
+
 const updateToggle = (root, expanded) => {
     const details = root.querySelector('[data-history-details]');
     const toggle = root.querySelector('[data-history-toggle]');
@@ -545,6 +562,90 @@ const loadMore = async (event, link) => {
     }
 };
 
+const copyFileToComment = async (form, file) => {
+    const docsUrl = form.getAttribute('data-docs-url') || '';
+    const editor = form.querySelector('[data-comment-editor]');
+    const tokenInput = form.querySelector('input[name="_csrf"]');
+    const token = tokenInput instanceof HTMLInputElement ? tokenInput.value : '';
+
+    if (!(editor instanceof HTMLElement) || file.size <= 0) {
+        return;
+    }
+
+    if (docsUrl === '') {
+        insertText(editor, 'Anexo: ' + file.name);
+        syncForm(form);
+        return;
+    }
+
+    if (file.size > 5242880) {
+        showFeedback(form, '[data-comment-feedback]', 'Arquivo acima de 5 MB.');
+        return;
+    }
+
+    const extension = (file.name.split('.').pop() || '').toLowerCase();
+
+    if (!['pdf', 'png', 'jpg', 'jpeg', 'docx'].includes(extension)) {
+        showFeedback(form, '[data-comment-feedback]', 'Tipo de arquivo não permitido.');
+        return;
+    }
+
+    showFeedback(form, '[data-comment-feedback]', '');
+
+    const data = new FormData();
+    data.set('_csrf', token);
+    data.set('tipo_documento', 'outro');
+    data.set('nome_exibicao', file.name);
+    data.append('arquivo', file, file.name);
+
+    try {
+        const response = await fetch(docsUrl, {
+            method: 'POST',
+            body: data,
+            credentials: 'same-origin',
+            headers: {
+                Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-Token': token,
+            },
+        });
+
+        const payload = await response.json().catch(() => null);
+
+        if (!response.ok || payload === null || payload.ok !== true) {
+            const error = payload !== null && typeof payload === 'object' ? payload.error : null;
+            showFeedback(
+                form,
+                '[data-comment-feedback]',
+                error !== null && typeof error === 'object'
+                    ? String(error.message || 'Não foi possível anexar o documento.')
+                    : 'Não foi possível anexar o documento.'
+            );
+            return;
+        }
+
+        const documento = payload.data !== null && typeof payload.data === 'object' ? payload.data : null;
+        const documentoId = documento !== null ? String(documento.id || '') : '';
+
+        if (documentoId === '') {
+            throw new Error('missing_document');
+        }
+
+        const titulo = documento !== null && documento.titulo
+            ? String(documento.titulo)
+            : file.name;
+        const downloadUrl = docsUrl.replace(/\/$/, '') + '/' + encodeURIComponent(documentoId);
+
+        insertHtml(
+            editor,
+            '<a href="' + escapeHtml(downloadUrl) + '">Anexo: ' + escapeHtml(titulo) + '</a>&nbsp;'
+        );
+        syncForm(form);
+    } catch (error) {
+        showFeedback(form, '[data-comment-feedback]', 'Não foi possível anexar o documento. Tente novamente.');
+    }
+};
+
 const handleFormat = (button) => {
     const form = button.closest('[data-comment-form]');
 
@@ -702,9 +803,20 @@ export function initDealHistory() {
                 ? form.querySelector('[data-comment-editor]')
                 : null;
             const nome = mentionOption.getAttribute('data-mention-name') || '';
+            const href = mentionOption.getAttribute('data-mention-href') || '';
+            const userId = mentionOption.getAttribute('data-mention-user-id') || '';
 
             if (form instanceof HTMLFormElement && editor instanceof HTMLElement && nome !== '') {
-                insertText(editor, '@' + nome + ' ');
+                if (href !== '' && /^[1-9]\d*$/.test(userId)) {
+                    insertHtml(
+                        editor,
+                        '<a href="' + escapeHtml(href) + '" data-mencao-id="' + escapeHtml(userId) + '">@'
+                            + escapeHtml(nome) + '</a>&nbsp;'
+                    );
+                } else {
+                    insertText(editor, '@' + nome + ' ');
+                }
+
                 syncForm(form);
                 hideMentionList(form);
                 editor.focus();
@@ -843,14 +955,10 @@ export function initDealHistory() {
         }
 
         const form = input.closest('[data-comment-form]');
-        const editor = form instanceof HTMLFormElement
-            ? form.querySelector('[data-comment-editor]')
-            : null;
         const file = input.files?.[0];
 
-        if (form instanceof HTMLFormElement && editor instanceof HTMLElement && file instanceof File) {
-            insertText(editor, 'Anexo: ' + file.name);
-            syncForm(form);
+        if (form instanceof HTMLFormElement && file instanceof File) {
+            void copyFileToComment(form, file);
         }
 
         input.value = '';

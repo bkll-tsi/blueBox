@@ -81,6 +81,24 @@ final class CommentContent
         return trim($texto);
     }
 
+    /**
+     * IDs de usuários mencionados nos links do comentário.
+     *
+     * O editor grava `data-mencao-id` nos links de menção. O atributo só é
+     * preservado quando contém um inteiro positivo, então a extração é segura
+     * mesmo para conteúdo antigo ou manipulado.
+     *
+     * @return array<int, int>
+     */
+    public static function mentionedUserIds(string $html): array
+    {
+        if ($html === '' || preg_match_all('/data-mencao-id="(\d+)"/i', $html, $matches) < 1) {
+            return [];
+        }
+
+        return array_values(array_unique(array_map('intval', $matches[1] ?? [])));
+    }
+
     private static function clean(DOMNode $node): void
     {
         for ($i = $node->childNodes->length - 1; $i >= 0; $i--) {
@@ -124,11 +142,21 @@ final class CommentContent
                     continue;
                 }
 
-                if ($tag === 'a' && mb_strtolower($attribute->name, 'UTF-8') === 'href') {
+                $attributeName = mb_strtolower($attribute->name, 'UTF-8');
+
+                if ($tag === 'a' && $attributeName === 'href') {
                     $href = trim($attribute->value);
 
-                    if (preg_match('#^(https?://|mailto:)#i', $href) !== 1) {
+                    if (preg_match('#^(https?://|mailto:|/(?!/))#i', $href) !== 1) {
                         $child->removeAttribute('href');
+                    }
+
+                    continue;
+                }
+
+                if ($tag === 'a' && $attributeName === 'data-mencao-id') {
+                    if (preg_match('/^[1-9]\d*$/', $attribute->value) !== 1) {
+                        $child->removeAttribute($attribute->name);
                     }
 
                     continue;
@@ -139,7 +167,12 @@ final class CommentContent
 
             if ($tag === 'a' && $child->hasAttribute('href')) {
                 $child->setAttribute('rel', 'noopener noreferrer');
-                $child->setAttribute('target', '_blank');
+
+                $href = $child->getAttribute('href');
+
+                if (!str_starts_with($href, '/')) {
+                    $child->setAttribute('target', '_blank');
+                }
             }
 
             self::clean($child);
