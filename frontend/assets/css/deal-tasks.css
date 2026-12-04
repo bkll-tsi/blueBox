@@ -450,6 +450,11 @@
     cursor: pointer;
 }
 
+.deal-task__editor-remove .icon-x {
+    width: 13px;
+    height: 13px;
+}
+
 .deal-task__editor-remove[hidden] {
     display: none;
 }

@@ -152,7 +152,7 @@ $emailDuplicado = static function (Pessoa $pessoa) use ($emails): bool {
                             data-person-action="<?= e($pessoasUrl . '/' . $pessoa->id . '/excluir') ?>"
                             aria-label="Excluir contato <?= e($pessoa->nome) ?>"
                             title="Excluir contato"
-                        ><img class="icon-x" src="<?= e(asset('icons/x.png')) ?>" alt="" width="16" height="16"></button>
+                        ><img class="icon-x" src="<?= e(asset('icons/x.png')) ?>" alt="" width="12" height="12"></button>
                     <?php endif; ?>
                 </li>
             <?php endforeach; ?>

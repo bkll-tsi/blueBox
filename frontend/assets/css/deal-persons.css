@@ -227,6 +227,11 @@
     color: var(--bb-primary-hover);
 }
 
+.deal-persons__remove .icon-x {
+    width: 12px;
+    height: 12px;
+}
+
 .deal-persons__action {
     display: inline-flex;
     align-items: center;

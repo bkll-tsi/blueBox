@@ -170,8 +170,8 @@
 .deal-proposals__remove-item {
     display: grid;
     place-items: center;
-    width: 26px;
-    height: 26px;
+    width: 22px;
+    height: 22px;
     border: 0;
     border-radius: 6px;
     background: transparent;
@@ -184,6 +184,11 @@
 .deal-proposals__remove-item:hover {
     background: var(--bb-bg);
     color: var(--bb-danger);
+}
+
+.deal-proposals__remove-item .icon-x {
+    width: 10px;
+    height: 10px;
 }
 
 .deal-proposals__item-actions {
