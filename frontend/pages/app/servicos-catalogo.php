@@ -405,15 +405,59 @@ $acaoExclusao = $confirmando !== null
                     </div>
 
                     <div class="field<?= $invalido('ativo') ? ' field--error' : '' ?>">
-                        <label for="servico-ativo">Status</label>
-                        <select
-                            id="servico-ativo"
-                            name="ativo"
-                            <?= $invalido('ativo') ? 'aria-invalid="true" aria-describedby="servico-ativo-error"' : '' ?>
-                        >
-                            <option value="1"<?= $valorCampo('ativo', '1') === '1' ? ' selected' : '' ?>>Ativo</option>
-                            <option value="0"<?= $valorCampo('ativo', '1') === '0' ? ' selected' : '' ?>>Inativo</option>
-                        </select>
+                        <?php
+                        $statusAtivo = $valorCampo('ativo', '1') === '0' ? '0' : '1';
+                        $statusAtivoRotulo = $statusAtivo === '0' ? 'Inativo' : 'Ativo';
+                        ?>
+                        <label id="servico-ativo-label" for="servico-ativo">Status</label>
+
+                        <div class="services-select" data-service-active-select>
+                            <select
+                                id="servico-ativo"
+                                name="ativo"
+                                class="services-select__native"
+                                data-service-active-native
+                                <?= $invalido('ativo') ? 'aria-invalid="true" aria-describedby="servico-ativo-error"' : '' ?>
+                            >
+                                <option value="1"<?= $statusAtivo === '1' ? ' selected' : '' ?>>Ativo</option>
+                                <option value="0"<?= $statusAtivo === '0' ? ' selected' : '' ?>>Inativo</option>
+                            </select>
+
+                            <div
+                                class="services-select__control"
+                                data-service-active-toggle
+                                role="combobox"
+                                tabindex="0"
+                                aria-haspopup="listbox"
+                                aria-expanded="false"
+                                aria-labelledby="servico-ativo-label"
+                                aria-controls="servico-ativo-list"
+                                <?= $invalido('ativo') ? 'aria-invalid="true" aria-describedby="servico-ativo-error"' : '' ?>
+                            >
+                                <input
+                                    id="servico-ativo-display"
+                                    class="services-select__value"
+                                    type="text"
+                                    value="<?= e($statusAtivoRotulo) ?>"
+                                    readonly
+                                    tabindex="-1"
+                                    aria-readonly="true"
+                                    data-service-active-display
+                                >
+                                <span class="services-select__chevron" aria-hidden="true"></span>
+                            </div>
+
+                            <div class="services-select__panel" data-service-active-panel hidden>
+                                <div
+                                    class="services-select__list"
+                                    id="servico-ativo-list"
+                                    role="listbox"
+                                    aria-labelledby="servico-ativo-label"
+                                    data-service-active-list
+                                ></div>
+                            </div>
+                        </div>
+
                         <?php if ($invalido('ativo')): ?>
                             <p class="field__error" id="servico-ativo-error"><?= e($erro('ativo')) ?></p>
                         <?php endif; ?>
