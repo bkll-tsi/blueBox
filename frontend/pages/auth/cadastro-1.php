@@ -37,13 +37,13 @@ $authVariant = 'signup';
                     placeholder="Chester Charles"
                     maxlength="80"
                     autocomplete="given-name"
+                    data-signup-validate="name"
                     <?= $firstError === 'nome' ? 'autofocus' : '' ?>
-                    <?= has_error($errors, 'nome') ? 'aria-invalid="true" aria-describedby="nome-error"' : '' ?>
+                    <?= has_error($errors, 'nome') ? 'aria-invalid="true"' : '' ?>
+                    aria-describedby="nome-error"
                 >
             </div>
-            <?php if (has_error($errors, 'nome')): ?>
-                <p class="signup-error" id="nome-error" role="alert"><?= e(error_for($errors, 'nome')) ?></p>
-            <?php endif; ?>
+            <p class="signup-error" id="nome-error" role="alert" data-signup-error<?= has_error($errors, 'nome') ? '' : ' hidden' ?>><?= e(has_error($errors, 'nome') ? error_for($errors, 'nome') : 'Informe o nome.') ?></p>
         </div>
 
         <div class="signup-field<?= has_error($errors, 'sobrenome') ? ' signup-field--error' : '' ?>">
@@ -58,13 +58,13 @@ $authVariant = 'signup';
                     placeholder="Bennington"
                     maxlength="80"
                     autocomplete="family-name"
+                    data-signup-validate="surname"
                     <?= $firstError === 'sobrenome' ? 'autofocus' : '' ?>
-                    <?= has_error($errors, 'sobrenome') ? 'aria-invalid="true" aria-describedby="sobrenome-error"' : '' ?>
+                    <?= has_error($errors, 'sobrenome') ? 'aria-invalid="true"' : '' ?>
+                    aria-describedby="sobrenome-error"
                 >
             </div>
-            <?php if (has_error($errors, 'sobrenome')): ?>
-                <p class="signup-error" id="sobrenome-error" role="alert"><?= e(error_for($errors, 'sobrenome')) ?></p>
-            <?php endif; ?>
+            <p class="signup-error" id="sobrenome-error" role="alert" data-signup-error<?= has_error($errors, 'sobrenome') ? '' : ' hidden' ?>><?= e(has_error($errors, 'sobrenome') ? error_for($errors, 'sobrenome') : 'Informe o sobrenome.') ?></p>
         </div>
     </div>
 
@@ -82,13 +82,13 @@ $authVariant = 'signup';
                     maxlength="180"
                     autocomplete="email"
                     inputmode="email"
+                    data-signup-validate="email"
                     <?= $firstError === 'email' ? 'autofocus' : '' ?>
-                    <?= has_error($errors, 'email') ? 'aria-invalid="true" aria-describedby="email-error"' : '' ?>
+                    <?= has_error($errors, 'email') ? 'aria-invalid="true"' : '' ?>
+                    aria-describedby="email-error"
                 >
             </div>
-            <?php if (has_error($errors, 'email')): ?>
-                <p class="signup-error" id="email-error" role="alert"><?= e(error_for($errors, 'email')) ?></p>
-            <?php endif; ?>
+            <p class="signup-error" id="email-error" role="alert" data-signup-error<?= has_error($errors, 'email') ? '' : ' hidden' ?>><?= e(has_error($errors, 'email') ? error_for($errors, 'email') : 'Informe um e-mail válido.') ?></p>
         </div>
 
         <div class="signup-field<?= has_error($errors, 'whatsapp') ? ' signup-field--error' : '' ?>">
@@ -105,13 +105,13 @@ $authVariant = 'signup';
                     inputmode="numeric"
                     placeholder="(11) 90000-0000"
                     data-mask="whatsapp"
+                    data-signup-validate="phone"
                     <?= $firstError === 'whatsapp' ? 'autofocus' : '' ?>
-                    <?= has_error($errors, 'whatsapp') ? 'aria-invalid="true" aria-describedby="whatsapp-error"' : '' ?>
+                    <?= has_error($errors, 'whatsapp') ? 'aria-invalid="true"' : '' ?>
+                    aria-describedby="whatsapp-error"
                 >
             </div>
-            <?php if (has_error($errors, 'whatsapp')): ?>
-                <p class="signup-error" id="whatsapp-error" role="alert"><?= e(error_for($errors, 'whatsapp')) ?></p>
-            <?php endif; ?>
+            <p class="signup-error" id="whatsapp-error" role="alert" data-signup-error<?= has_error($errors, 'whatsapp') ? '' : ' hidden' ?>><?= e(has_error($errors, 'whatsapp') ? error_for($errors, 'whatsapp') : 'Informe um WhatsApp válido com DDD.') ?></p>
         </div>
     </div>
 
@@ -130,8 +130,10 @@ $authVariant = 'signup';
                 placeholder="Crie uma senha"
                 maxlength="128"
                 autocomplete="new-password"
+                data-signup-validate="password"
                 <?= $firstError === 'senha' ? 'autofocus' : '' ?>
-                <?= has_error($errors, 'senha') ? 'aria-invalid="true" aria-describedby="senha-error"' : '' ?>
+                <?= has_error($errors, 'senha') ? 'aria-invalid="true"' : '' ?>
+                aria-describedby="senha-error"
             >
             <button
                 class="signup-password-toggle"
@@ -143,9 +145,7 @@ $authVariant = 'signup';
                 <span class="signup-password-eye" aria-hidden="true"></span>
             </button>
         </div>
-        <?php if (has_error($errors, 'senha')): ?>
-            <p class="signup-error" id="senha-error" role="alert"><?= e(error_for($errors, 'senha')) ?></p>
-        <?php endif; ?>
+        <p class="signup-error" id="senha-error" role="alert" data-signup-error<?= has_error($errors, 'senha') ? '' : ' hidden' ?>><?= e(has_error($errors, 'senha') ? error_for($errors, 'senha') : 'Informe a senha.') ?></p>
     </div>
 
     <div class="signup-field<?= has_error($errors, 'senha_confirmacao') ? ' signup-field--error' : '' ?>">
@@ -160,8 +160,10 @@ $authVariant = 'signup';
                 placeholder="Confirme a sua senha"
                 maxlength="128"
                 autocomplete="new-password"
+                data-signup-validate="confirm"
                 <?= $firstError === 'senha_confirmacao' ? 'autofocus' : '' ?>
-                <?= has_error($errors, 'senha_confirmacao') ? 'aria-invalid="true" aria-describedby="senha_confirmacao-error"' : '' ?>
+                <?= has_error($errors, 'senha_confirmacao') ? 'aria-invalid="true"' : '' ?>
+                aria-describedby="senha_confirmacao-error"
             >
             <button
                 class="signup-password-toggle"
@@ -173,9 +175,7 @@ $authVariant = 'signup';
                 <span class="signup-password-eye" aria-hidden="true"></span>
             </button>
         </div>
-        <?php if (has_error($errors, 'senha_confirmacao')): ?>
-            <p class="signup-error" id="senha_confirmacao-error" role="alert"><?= e(error_for($errors, 'senha_confirmacao')) ?></p>
-        <?php endif; ?>
+        <p class="signup-error" id="senha_confirmacao-error" role="alert" data-signup-error<?= has_error($errors, 'senha_confirmacao') ? '' : ' hidden' ?>><?= e(has_error($errors, 'senha_confirmacao') ? error_for($errors, 'senha_confirmacao') : 'Confirme a sua senha.') ?></p>
     </div>
 
     <div class="signup-field">
@@ -189,7 +189,7 @@ $authVariant = 'signup';
                 <?= has_error($errors, 'termos') ? 'aria-invalid="true" aria-describedby="termos-error"' : '' ?>
             >
             <span class="signup-check" aria-hidden="true"></span>
-            <span>Li e aceito os <a href="https://bluebox.com.br/termos" target="_blank" rel="noopener noreferrer">Termos de uso</a> e a <a href="https://bluebox.com.br/privacidade" target="_blank" rel="noopener noreferrer">Política de privacidade</a></span>
+            <span>Li e aceito os <a href="#" data-signup-terms-link>Termos de uso</a> e a <a href="#" data-signup-terms-link>Política de privacidade</a></span>
         </label>
         <?php if (has_error($errors, 'termos')): ?>
             <p class="signup-error" id="termos-error" role="alert"><?= e(error_for($errors, 'termos')) ?></p>

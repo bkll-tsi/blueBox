@@ -44,6 +44,16 @@ final class MailService
 
         $driver = strtolower(trim((string) ($this->config['driver'] ?? 'log')));
 
+        // Em desenvolvimento, endereços de domínios reservados (ex.: .test)
+        // nunca são entregues por SMTP. Grava no log local para permitir testar
+        // o fluxo completo sem depender de uma caixa de e-mail real.
+        if ($driver === 'smtp' && (bool) config('app.debug', false) && $this->isReservedRecipient($to)) {
+            Logger::app('Destinatário em domínio reservado: e-mail gravado em mail.log.', [
+                'template' => $template,
+            ]);
+            $driver = 'log';
+        }
+
         try {
             return match ($driver) {
                 'smtp' => $this->sendWithSmtp($to, $subject, $body),
@@ -57,6 +67,29 @@ final class MailService
             ]);
             return false;
         }
+    }
+
+    private function isReservedRecipient(string $email): bool
+    {
+        $at = strrpos($email, '@');
+
+        if ($at === false) {
+            return false;
+        }
+
+        $domain = strtolower(substr($email, $at + 1));
+
+        if ($domain === 'localhost') {
+            return true;
+        }
+
+        foreach (['.test', '.invalid', '.example', '.local', '.localhost'] as $suffix) {
+            if (str_ends_with($domain, $suffix)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** @param array<string, mixed> $data */

@@ -88,6 +88,19 @@ final class PasswordController
         ]);
     }
 
+    public function showSuccess(Request $request): void
+    {
+        if (empty($_SESSION['senha_redefinida'])) {
+            Response::redirect('/login');
+        }
+
+        unset($_SESSION['senha_redefinida']);
+
+        View::render('auth/senha-redefinida', [
+            'pageTitle' => 'Senha redefinida — Blue Box',
+        ], 'auth');
+    }
+
     public function verifyCode(Request $request): void
     {
         if ($this->service->obterSessaoReset() !== null) {
@@ -209,7 +222,6 @@ final class PasswordController
         }
 
         $message = 'Senha redefinida com sucesso. Entre com a nova senha.';
-        Flash::success($message);
 
         if ($request->wantsJson()) {
             Response::json([
@@ -219,7 +231,8 @@ final class PasswordController
             ]);
         }
 
-        Response::redirect('/login');
+        $_SESSION['senha_redefinida'] = true;
+        Response::redirect('/senha-redefinida');
     }
 
     private function codeFrom(mixed $value): string
@@ -283,6 +296,40 @@ final class PasswordController
                 'errors' => ['geral' => $message],
                 'old' => $old,
             ], 429);
+            return;
+        }
+
+        $eligible = (bool) ($result['eligible'] ?? true);
+        $sent = (bool) ($result['sent'] ?? false);
+
+        if ($eligible && !$sent) {
+            $message = 'Não foi possível enviar o código agora. Tente novamente em instantes.';
+
+            if ($request->wantsJson()) {
+                Response::json([
+                    'ok' => false,
+                    'error' => [
+                        'code' => 'EMAIL_DELIVERY_FAILED',
+                        'message' => $message,
+                    ],
+                ], 503);
+            }
+
+            if ($fromResend) {
+                $this->renderReset([
+                    'pageTitle' => 'Redefinir senha — Blue Box',
+                    'stage' => 'codigo',
+                    'errors' => ['geral' => $message],
+                    'emailMasked' => $this->emailMasked(),
+                ], 503);
+                return;
+            }
+
+            $this->renderRequest([
+                'pageTitle' => 'Recuperar senha — Blue Box',
+                'errors' => ['geral' => $message],
+                'old' => $old,
+            ], 503);
             return;
         }
 

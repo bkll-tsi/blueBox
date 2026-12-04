@@ -11,136 +11,225 @@ $errors = is_array($errors ?? null) ? $errors : [];
 $firstError = first_error_field(array_diff_key($errors, ['geral' => true]));
 $generalError = (string) ($errors['geral'] ?? '');
 $hasCodeError = has_error($errors, 'codigo');
+$hasNewPasswordError = has_error($errors, 'nova_senha');
+$hasConfirmError = has_error($errors, 'nova_senha_confirmacao');
+$authVariant = 'password';
 ?>
-<div class="login-card" style="max-width: 440px; margin: 0 auto;">
-    <?php if ($stage === 'codigo'): ?>
-        <h1 class="auth-title" id="auth-title">Informe o código</h1>
-        <p class="auth-subtitle">
-            <?php if ($emailMasked !== ''): ?>
-                Enviamos um código de 6 dígitos para <strong><?= e($emailMasked) ?></strong>.
-            <?php else: ?>
-                Informe o código de 6 dígitos enviado ao seu e-mail.
-            <?php endif; ?>
-            Ele expira em 10 minutos e só pode ser usado uma vez.
-        </p>
+<?php if ($stage === 'codigo'): ?>
+    <div class="recovery-card recovery-card--code">
+        <div class="recovery-content recovery-content--compact">
+            <a class="recovery-back recovery-back--small" href="<?= e(url('/recuperar-senha')) ?>">
+                <span class="recovery-icon recovery-icon--arrow" aria-hidden="true"></span>
+                <span>Voltar</span>
+            </a>
 
-        <?php if ($generalError !== ''): ?>
-            <div class="alert alert--error" role="alert" tabindex="-1">
-                <span><?= e($generalError) ?></span>
-            </div>
-        <?php endif; ?>
-
-        <form class="auth-form" method="post" action="<?= e(url('/redefinir-senha/validar')) ?>" novalidate>
-            <?= csrf_field() ?>
-
-            <fieldset class="code-fieldset">
-                <legend class="code-legend">Código de recuperação</legend>
-                <div class="code-inputs" data-code-group>
-                    <?php for ($i = 0; $i < 6; $i++): ?>
-                        <input
-                            class="code-input"
-                            type="text"
-                            name="codigo[]"
-                            inputmode="numeric"
-                            pattern="[0-9]*"
-                            maxlength="1"
-                            value=""
-                            aria-label="Dígito <?= $i + 1 ?> de 6"
-                            autocomplete="<?= $i === 0 ? 'one-time-code' : 'off' ?>"
-                            <?= $i === 0 ? 'id="codigo" autofocus' : '' ?>
-                            <?= $hasCodeError ? 'aria-invalid="true" aria-describedby="codigo-error"' : '' ?>
-                        >
-                    <?php endfor; ?>
+            <div class="recovery-body">
+                <div class="recovery-heading">
+                    <h1 class="recovery-title" id="auth-title">Digite o código</h1>
+                    <p class="recovery-subtitle recovery-email-line">
+                        <span class="recovery-email-line__text">Enviamos um código de 6 dígitos para</span>
+                        <span class="recovery-email-line__target">
+                            <strong><?= e($emailMasked !== '' ? $emailMasked : 'seu e-mail') ?></strong>
+                        </span>
+                    </p>
                 </div>
-                <?php if ($hasCodeError): ?>
-                    <p class="field__error" id="codigo-error" role="alert"><?= e(error_for($errors, 'codigo')) ?></p>
+
+                <?php if ($generalError !== ''): ?>
+                    <p class="recovery-error recovery-error--general" role="alert"><?= e($generalError) ?></p>
                 <?php endif; ?>
-            </fieldset>
 
-            <button class="btn btn--primary btn--block" type="submit" data-submit-once data-label="Validar código">
-                Validar código
-            </button>
-        </form>
+                <div class="recovery-code-block">
+                    <form id="recovery-code-form" class="recovery-code-form" method="post" action="<?= e(url('/redefinir-senha/validar')) ?>" novalidate>
+                        <?= csrf_field() ?>
 
-        <form class="resend-form" method="post" action="<?= e(url('/redefinir-senha/reenviar')) ?>">
-            <?= csrf_field() ?>
-            <p>Não recebeu o código?</p>
-            <button class="btn btn--ghost" type="submit" data-submit-once data-label="Reenviando">
-                Reenviar
-            </button>
-        </form>
-    <?php else: ?>
-        <h1 class="auth-title" id="auth-title">Crie uma nova senha</h1>
-        <p class="auth-subtitle">
-            <?php if ($emailMasked !== ''): ?>
-                Defina a nova senha da conta <strong><?= e($emailMasked) ?></strong>.
-            <?php else: ?>
-                Defina a nova senha da sua conta.
-            <?php endif; ?>
-            Ao salvar, as sessões antigas serão encerradas.
-        </p>
+                        <fieldset class="recovery-code-fieldset">
+                            <legend class="sr-only">Código de recuperação</legend>
+                            <div class="recovery-code" data-code-group>
+                                <?php for ($i = 0; $i < 6; $i++): ?>
+                                    <input
+                                        class="code-input"
+                                        type="text"
+                                        name="codigo[]"
+                                        inputmode="numeric"
+                                        pattern="[0-9]*"
+                                        maxlength="1"
+                                        value=""
+                                        aria-label="Dígito <?= $i + 1 ?> de 6"
+                                        autocomplete="<?= $i === 0 ? 'one-time-code' : 'off' ?>"
+                                        <?= $i === 0 ? 'id="codigo" autofocus' : '' ?>
+                                        <?= $hasCodeError ? 'aria-invalid="true" aria-describedby="codigo-error"' : '' ?>
+                                    >
+                                <?php endfor; ?>
+                            </div>
+                            <?php if ($hasCodeError): ?>
+                                <p class="recovery-error" id="codigo-error" role="alert"><?= e(error_for($errors, 'codigo')) ?></p>
+                            <?php endif; ?>
+                        </fieldset>
+                    </form>
 
-        <?php if ($generalError !== ''): ?>
-            <div class="alert alert--error" role="alert" tabindex="-1">
-                <span><?= e($generalError) ?></span>
-            </div>
-        <?php endif; ?>
+                    <form class="recovery-resend" method="post" action="<?= e(url('/redefinir-senha/reenviar')) ?>">
+                        <?= csrf_field() ?>
+                        <button class="recovery-resend__timer" type="submit" data-resend-button data-resend-countdown="60">
+                            Reenviar código em 01:00
+                        </button>
+                        <span class="recovery-resend__help">
+                            <span class="recovery-icon recovery-icon--info" aria-hidden="true"></span>
+                            <span>Não recebeu o código?</span>
+                        </span>
+                    </form>
+                </div>
 
-        <form class="auth-form" method="post" action="<?= e(url('/redefinir-senha')) ?>" novalidate>
-            <?= csrf_field() ?>
-
-            <div class="field<?= has_error($errors, 'nova_senha') ? ' field--error' : '' ?>">
-                <label for="nova_senha">Nova senha</label>
-                <input
-                    id="nova_senha"
-                    name="nova_senha"
-                    type="password"
-                    value=""
-                    maxlength="128"
-                    autocomplete="new-password"
-                    data-password-input
-                    <?= $firstError === 'nova_senha' ? 'autofocus' : '' ?>
-                    <?= has_error($errors, 'nova_senha') ? 'aria-invalid="true" aria-describedby="nova_senha-error senha-help"' : 'aria-describedby="senha-help"' ?>
+                <button
+                    class="recovery-button recovery-button--compact"
+                    type="submit"
+                    form="recovery-code-form"
+                    data-submit-once
+                    data-label="Validando código"
                 >
-                <?php if (has_error($errors, 'nova_senha')): ?>
-                    <p class="field__error" id="nova_senha-error" role="alert"><?= e(error_for($errors, 'nova_senha')) ?></p>
+                    Validar código
+                </button>
+            </div>
+        </div>
+    </div>
+<?php else: ?>
+    <div class="recovery-card recovery-card--password">
+        <div class="recovery-content recovery-content--compact">
+            <a class="recovery-back recovery-back--small" href="<?= e(url('/login')) ?>">
+                <span class="recovery-icon recovery-icon--arrow" aria-hidden="true"></span>
+                <span>Voltar</span>
+            </a>
+
+            <form class="recovery-body" method="post" action="<?= e(url('/redefinir-senha')) ?>" novalidate>
+                <?= csrf_field() ?>
+
+                <div class="recovery-heading">
+                    <h1 class="recovery-title" id="auth-title">Crie uma nova senha</h1>
+                    <p class="recovery-subtitle">Escolha uma senha forte, diferente das anteriores.</p>
+                </div>
+
+                <?php if ($generalError !== ''): ?>
+                    <p class="recovery-error recovery-error--general" role="alert"><?= e($generalError) ?></p>
                 <?php endif; ?>
-            </div>
 
-            <div class="field<?= has_error($errors, 'nova_senha_confirmacao') ? ' field--error' : '' ?>">
-                <label for="nova_senha_confirmacao">Confirme a nova senha</label>
-                <input
-                    id="nova_senha_confirmacao"
-                    name="nova_senha_confirmacao"
-                    type="password"
-                    value=""
-                    maxlength="128"
-                    autocomplete="new-password"
-                    <?= $firstError === 'nova_senha_confirmacao' ? 'autofocus' : '' ?>
-                    <?= has_error($errors, 'nova_senha_confirmacao') ? 'aria-invalid="true" aria-describedby="nova_senha_confirmacao-error"' : '' ?>
-                >
-                <?php if (has_error($errors, 'nova_senha_confirmacao')): ?>
-                    <p class="field__error" id="nova_senha_confirmacao-error" role="alert"><?= e(error_for($errors, 'nova_senha_confirmacao')) ?></p>
-                <?php endif; ?>
-            </div>
+                <div class="recovery-fields">
+                    <div class="recovery-field-block">
+                        <div class="recovery-password-group<?= $hasNewPasswordError ? ' recovery-field--error' : '' ?>">
+                            <div class="recovery-label-row">
+                                <label class="recovery-label" for="nova_senha">Nova senha</label>
+                                <span class="recovery-hint">Mínimo 12 caracteres</span>
+                            </div>
+                            <div class="recovery-control recovery-control--round">
+                                <span class="recovery-icon recovery-icon--lock" aria-hidden="true"></span>
+                                <input
+                                    id="nova_senha"
+                                    name="nova_senha"
+                                    type="password"
+                                    value=""
+                                    placeholder="Digite a nova senha"
+                                    maxlength="128"
+                                    autocomplete="new-password"
+                                    data-password-input
+                                    <?= $firstError === 'nova_senha' ? 'autofocus' : '' ?>
+                                    <?= $hasNewPasswordError ? 'aria-invalid="true"' : '' ?>
+                                    aria-describedby="nova_senha-error senha-help"
+                                >
+                                <button
+                                    class="recovery-password-toggle"
+                                    type="button"
+                                    data-password-toggle
+                                    aria-label="Mostrar senha"
+                                    aria-pressed="false"
+                                >
+                                    <span class="recovery-password-eye" aria-hidden="true"></span>
+                                </button>
+                            </div>
+                            <p class="recovery-error" id="nova_senha-error" role="alert" data-password-error<?= $hasNewPasswordError ? '' : ' hidden' ?>><?= e($hasNewPasswordError ? error_for($errors, 'nova_senha') : 'Informe a nova senha.') ?></p>
 
-            <div class="password-help" id="senha-help">
-                <p class="password-help__title">A senha deve conter:</p>
-                <ul class="password-checklist" data-password-checklist>
-                    <li data-rule="length"><span aria-hidden="true">○</span> 12 a 128 caracteres</li>
-                    <li data-rule="upper"><span aria-hidden="true">○</span> Uma letra maiúscula</li>
-                    <li data-rule="lower"><span aria-hidden="true">○</span> Uma letra minúscula</li>
-                    <li data-rule="number"><span aria-hidden="true">○</span> Um número</li>
-                    <li data-rule="special"><span aria-hidden="true">○</span> Um caractere especial</li>
-                    <li data-rule="forbidden"><span aria-hidden="true">○</span> Sem os caracteres &quot; &#39; \ &lt; &gt;</li>
-                </ul>
-            </div>
+                            <div class="recovery-strength" data-password-strength>
+                                <div class="recovery-strength__bars" aria-hidden="true">
+                                    <span class="recovery-strength__bar" data-strength-bar></span>
+                                    <span class="recovery-strength__bar" data-strength-bar></span>
+                                    <span class="recovery-strength__bar" data-strength-bar></span>
+                                    <span class="recovery-strength__bar" data-strength-bar></span>
+                                </div>
+                                <div class="recovery-strength__meta" aria-live="polite">
+                                    <span class="recovery-strength__label" data-strength-label>Força da senha</span>
+                                    <span class="recovery-strength__hint" data-strength-hint>Use 12+ caracteres com letras, números e símbolos.</span>
+                                </div>
+                            </div>
+                        </div>
 
-            <button class="btn btn--primary btn--block" type="submit" data-submit-once data-label="Salvar nova senha">
-                Salvar nova senha
-            </button>
-        </form>
+                        <ul class="recovery-rules" id="senha-help" data-password-checklist>
+                            <li class="recovery-rule" data-rule="length">
+                                <span class="recovery-rule__mark" data-rule-icon aria-hidden="true"></span>
+                                <span>12 a 128 caracteres</span>
+                            </li>
+                            <li class="recovery-rule" data-rule="upper">
+                                <span class="recovery-rule__mark" data-rule-icon aria-hidden="true"></span>
+                                <span>Uma letra maiúscula</span>
+                            </li>
+                            <li class="recovery-rule" data-rule="lower">
+                                <span class="recovery-rule__mark" data-rule-icon aria-hidden="true"></span>
+                                <span>Uma letra minúscula</span>
+                            </li>
+                            <li class="recovery-rule" data-rule="number">
+                                <span class="recovery-rule__mark" data-rule-icon aria-hidden="true"></span>
+                                <span>Um número</span>
+                            </li>
+                            <li class="recovery-rule" data-rule="special">
+                                <span class="recovery-rule__mark" data-rule-icon aria-hidden="true"></span>
+                                <span>Um caractere especial</span>
+                            </li>
+                            <li class="recovery-rule" data-rule="forbidden">
+                                <span class="recovery-rule__mark" data-rule-icon aria-hidden="true"></span>
+                                <span>Sem os caracteres &quot; &#39; \ &lt; &gt;</span>
+                            </li>
+                        </ul>
+                    </div>
 
-        <p class="auth-back"><a href="<?= e(url('/login')) ?>">← Voltar para o login</a></p>
-    <?php endif; ?>
-</div>
+                    <div class="recovery-field-block">
+                        <div class="recovery-field<?= $hasConfirmError ? ' recovery-field--error' : '' ?>">
+                            <label class="recovery-label" for="nova_senha_confirmacao">Confirmar senha</label>
+                            <div class="recovery-control recovery-control--round">
+                                <span class="recovery-icon recovery-icon--lock" aria-hidden="true"></span>
+                                <input
+                                    id="nova_senha_confirmacao"
+                                    name="nova_senha_confirmacao"
+                                    type="password"
+                                    value=""
+                                    placeholder="Confirme a nova senha"
+                                    maxlength="128"
+                                    autocomplete="new-password"
+                                    data-password-confirm
+                                    <?= $firstError === 'nova_senha_confirmacao' ? 'autofocus' : '' ?>
+                                    <?= $hasConfirmError ? 'aria-invalid="true" aria-describedby="nova_senha_confirmacao-error"' : 'aria-describedby="senha-match"' ?>
+                                >
+                                <button
+                                    class="recovery-password-toggle"
+                                    type="button"
+                                    data-password-toggle
+                                    aria-label="Mostrar senha"
+                                    aria-pressed="false"
+                                >
+                                    <span class="recovery-password-eye" aria-hidden="true"></span>
+                                </button>
+                            </div>
+                            <?php if ($hasConfirmError): ?>
+                                <p class="recovery-error" id="nova_senha_confirmacao-error" role="alert" data-confirm-server-error><?= e(error_for($errors, 'nova_senha_confirmacao')) ?></p>
+                            <?php endif; ?>
+                        </div>
+
+                        <p class="recovery-match recovery-match--neutral" id="senha-match" data-password-match role="status" aria-live="polite"<?= $hasConfirmError ? ' hidden' : '' ?>>
+                            <span class="recovery-match__mark" aria-hidden="true"></span>
+                            <span data-password-match-label>As senhas precisam ser iguais</span>
+                        </p>
+                    </div>
+                </div>
+
+                <button class="recovery-button recovery-button--compact" type="submit" data-submit-once data-label="Redefinindo senha">
+                    Redefinir senha
+                </button>
+            </form>
+        </div>
+    </div>
+<?php endif; ?>

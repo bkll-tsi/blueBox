@@ -53,7 +53,7 @@ final class PasswordResetService
     /**
      * Solicita um código. A resposta é sempre neutra para o usuário final.
      *
-     * @return array{ok:bool,sent:bool,retry_after?:int}
+     * @return array{ok:bool,sent:bool,eligible:bool,retry_after?:int}
      */
     public function solicitar(string $email, string $ip): array
     {
@@ -75,6 +75,7 @@ final class PasswordResetService
             return [
                 'ok' => false,
                 'sent' => false,
+                'eligible' => false,
                 'retry_after' => $limit['retry_after'],
             ];
         }
@@ -90,7 +91,7 @@ final class PasswordResetService
                 'ip' => $ip,
             ]);
 
-            return ['ok' => true, 'sent' => false];
+            return ['ok' => true, 'sent' => false, 'eligible' => false];
         }
 
         $codigo = $this->generateCode();
@@ -108,7 +109,7 @@ final class PasswordResetService
             ]);
 
             // Falha interna não pode revelar nada ao solicitante.
-            return ['ok' => true, 'sent' => false];
+            return ['ok' => true, 'sent' => false, 'eligible' => true];
         }
 
         $enviado = $this->mail->send(
@@ -133,7 +134,7 @@ final class PasswordResetService
             ]);
         }
 
-        return ['ok' => true, 'sent' => $enviado];
+        return ['ok' => true, 'sent' => $enviado, 'eligible' => true];
     }
 
     /**
