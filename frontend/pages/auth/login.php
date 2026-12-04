@@ -13,6 +13,7 @@ $emailPending = (bool) ($emailPending ?? false);
 $firstError = first_error_field(array_diff_key($errors, ['geral' => true]));
 $generalError = (string) ($errors['geral'] ?? '');
 $email = (string) ($old['email'] ?? '');
+$rememberChecked = !empty($old['remember']);
 ?>
 <div class="login-card" style="max-width: 420px; margin: 0 auto;">
     <h1 class="auth-title" id="auth-title">Iniciar sessão</h1>
@@ -72,6 +73,11 @@ $email = (string) ($old['email'] ?? '');
                 <p class="field__error" id="senha-error" role="alert"><?= e(error_for($errors, 'senha')) ?></p>
             <?php endif; ?>
         </div>
+
+        <label class="check">
+            <input type="checkbox" name="remember" value="1"<?= $rememberChecked ? ' checked' : '' ?>>
+            <span>Lembrar de mim</span>
+        </label>
 
         <button class="btn btn--primary btn--block" type="submit" data-submit-once data-label="Entrando">
             Entrar

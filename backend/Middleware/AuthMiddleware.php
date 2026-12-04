@@ -27,6 +27,12 @@ final class AuthMiddleware
         $sessionVersion = (int) ($_SESSION['session_version'] ?? 0);
 
         if ($uid <= 0) {
+            SessionMiddleware::attemptRememberedLogin();
+            $uid = (int) ($_SESSION['uid'] ?? 0);
+            $sessionVersion = (int) ($_SESSION['session_version'] ?? 0);
+        }
+
+        if ($uid <= 0) {
             self::deny($request, 'Sessão ausente.');
         }
 
