@@ -136,6 +136,14 @@
     white-space: nowrap;
 }
 
+.deal-header__value + .deal-header__edit {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    min-height: 22px;
+    line-height: 1.2;
+}
+
 .deal-header__edit:hover {
     color: var(--bb-primary);
 }
