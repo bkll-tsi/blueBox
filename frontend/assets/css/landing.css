@@ -294,53 +294,11 @@
     box-shadow: 0 16px 32px rgba(63, 69, 196, .30);
 }
 
-.lp-btn--secondary {
-    background: #fff;
-    color: var(--lp-navy);
-    border-color: #E2E6F2;
-    box-shadow: 0 4px 14px rgba(16, 26, 63, .04);
-}
-
-.lp-btn--secondary:hover {
-    border-color: #C9CEE4;
-    transform: translateY(-1px);
-}
-
-.lp-btn--secondary .lp-btn__icon {
-    color: var(--lp-purple);
-}
-
-.lp-btn--secondary .icon {
-    fill: currentColor;
-}
-
 .lp-btn--sm {
     height: 44px;
     padding: 0 18px;
     border-radius: 9px;
     font-size: 14px;
-}
-
-.lp-btn--white {
-    background: #fff;
-    color: var(--lp-purple);
-    box-shadow: 0 12px 26px rgba(7, 17, 62, .16);
-}
-
-.lp-btn--white:hover {
-    transform: translateY(-1px);
-    background: #F4F5FF;
-}
-
-.lp-btn--ghost {
-    background: transparent;
-    color: #fff;
-    border-color: rgba(255, 255, 255, .45);
-}
-
-.lp-btn--ghost:hover {
-    background: rgba(255, 255, 255, .1);
-    border-color: rgba(255, 255, 255, .8);
 }
 
 /* --------------------------------------------------------------------------
@@ -476,6 +434,17 @@
     justify-self: end;
     width: 100%;
     max-width: 610px;
+}
+
+/* Em telas largas, o topo do título acompanha o topo do painel do mockup. */
+@media (min-width: 1021px) {
+    .lp-hero__grid {
+        align-items: start;
+    }
+
+    .lp-hero__copy {
+        margin-top: -17px;
+    }
 }
 
 /* --------------------------------------------------------------------------
@@ -1036,6 +1005,11 @@
     transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
 }
 
+.lp-card.is-visible {
+    border-color: #E6EAF4;
+    box-shadow: 0 14px 34px rgba(16, 26, 63, .07);
+}
+
 .lp-card:hover {
     transform: translateY(-4px);
     border-color: #E0E5F3;
@@ -1082,7 +1056,7 @@
 }
 
 .lp-card__print {
-    margin: auto -12px -16px;
+    margin: auto 0 0;
     padding-top: 24px;
 }
 
@@ -1387,7 +1361,6 @@
 }
 
 .lp-faq__icon {
-    position: relative;
     display: grid;
     place-items: center;
     flex: 0 0 auto;
@@ -1396,34 +1369,24 @@
     border: 1px solid #D9DEEC;
     border-radius: 50%;
     background: transparent;
-    transition: background .25s ease, border-color .25s ease;
+    color: #5B628A;
+    transition: background .25s ease, border-color .25s ease, color .25s ease;
 }
 
-.lp-faq__bar {
-    position: absolute;
-    width: 12px;
-    height: 1.6px;
-    border-radius: 2px;
-    background: #5B628A;
-    transition: transform .3s ease, opacity .3s ease, background .25s ease;
-}
-
-.lp-faq__bar--vertical {
-    transform: rotate(90deg);
+.lp-faq__icon .icon {
+    width: 16px;
+    height: 16px;
+    transition: transform .3s ease;
 }
 
 .lp-faq__item.is-open .lp-faq__icon {
     background: var(--lp-purple-soft);
     border-color: transparent;
+    color: var(--lp-purple);
 }
 
-.lp-faq__item.is-open .lp-faq__bar {
-    background: var(--lp-purple);
-}
-
-.lp-faq__item.is-open .lp-faq__bar--vertical {
-    transform: rotate(0deg);
-    opacity: 0;
+.lp-faq__item.is-open .lp-faq__icon .icon {
+    transform: rotate(180deg);
 }
 
 .lp-faq__panel {
@@ -1446,70 +1409,6 @@
     font-size: 14px;
     line-height: 1.58;
     color: var(--lp-soft);
-}
-
-/* --------------------------------------------------------------------------
-   CTA final
-   -------------------------------------------------------------------------- */
-
-.lp-cta {
-    padding: 0 0 28px;
-}
-
-.lp-cta__panel {
-    position: relative;
-    padding: 58px 48px;
-    border-radius: 24px;
-    background: linear-gradient(120deg, #5A5EDD 0%, #3F45C4 55%, #3A3FB6 100%);
-    box-shadow: 0 32px 68px rgba(63, 69, 196, .24);
-    overflow: hidden;
-    color: #fff;
-}
-
-.lp-cta__orb {
-    position: absolute;
-    border-radius: 50%;
-    pointer-events: none;
-}
-
-.lp-cta__orb--one {
-    width: 340px;
-    height: 340px;
-    right: -40px;
-    top: -60px;
-    border: 1px solid rgba(255, 255, 255, .18);
-}
-
-.lp-cta__orb--two {
-    width: 220px;
-    height: 220px;
-    right: 90px;
-    top: 40px;
-    background: rgba(255, 255, 255, .06);
-}
-
-.lp-cta__title {
-    position: relative;
-    max-width: 700px;
-    font-size: clamp(26px, 3vw, 34px);
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -.02em;
-}
-
-.lp-cta__text {
-    position: relative;
-    margin-top: 13px !important;
-    font-size: 15px;
-    color: rgba(255, 255, 255, .78);
-}
-
-.lp-cta__actions {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin-top: 28px;
 }
 
 /* --------------------------------------------------------------------------
@@ -1622,6 +1521,19 @@
 .lp-motion [data-reveal].is-visible {
     opacity: 1;
     transform: none;
+}
+
+.lp-motion .lp-card[data-reveal] {
+    transition:
+        opacity .6s cubic-bezier(.2, .7, .3, 1),
+        transform .6s cubic-bezier(.2, .7, .3, 1),
+        box-shadow .5s ease,
+        border-color .25s ease;
+    transition-delay: var(--lp-delay, 0ms);
+}
+
+.lp-motion .lp-card[data-reveal].is-visible:hover {
+    transform: translateY(-4px);
 }
 
 /* --------------------------------------------------------------------------
@@ -1826,10 +1738,6 @@
         height: 52px;
     }
 
-    .lp-cta__panel {
-        padding: 44px 32px;
-    }
-
     .lp-footer__cols {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 30px 24px;
@@ -1902,8 +1810,8 @@
     }
 
     .lp-card__print {
-        margin-inline: -10px;
-        margin-bottom: -14px;
+        margin-inline: 0;
+        margin-bottom: 0;
         margin-top: 22px;
     }
 
@@ -1972,23 +1880,6 @@
         font-size: 13.5px;
     }
 
-    .lp-cta {
-        padding-bottom: 72px;
-    }
-
-    .lp-cta__panel {
-        padding: 36px 24px;
-        border-radius: 20px;
-    }
-
-    .lp-cta__actions {
-        flex-direction: column;
-    }
-
-    .lp-cta__actions .lp-btn {
-        width: 100%;
-    }
-
     .lp-footer {
         padding-top: 36px;
     }
@@ -2033,7 +1924,7 @@
     .lp-btn,
     .lp-card,
     .lp-faq__panel,
-    .lp-faq__bar,
+    .lp-faq__icon .icon,
     .lp-toast {
         transition: none !important;
     }

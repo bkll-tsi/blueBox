@@ -18,8 +18,6 @@ $steps = is_array($steps ?? null) ? $steps : [];
 $stats = is_array($stats ?? null) ? $stats : [];
 $testimonial = is_array($testimonial ?? null) ? $testimonial : [];
 $faq = is_array($faq ?? null) ? $faq : [];
-
-$loginUrl = url('/login');
 ?>
 <section class="lp-hero" aria-labelledby="hero-title">
     <div class="lp-container lp-hero__grid">
@@ -53,17 +51,11 @@ $loginUrl = url('/login');
             </ul>
 
             <div class="lp-hero__actions">
-                <a class="lp-btn lp-btn--primary" href="<?= e($loginUrl) ?>">
-                    Começar agora
+                <a class="lp-btn lp-btn--primary" href="<?= e(url('/cadastro/responsavel')) ?>">
+                    Crie sua conta
                     <span class="lp-btn__icon" aria-hidden="true">
                         <?php $icon = 'arrow-right'; require BASE_PATH . '/frontend/components/ui/icon.php'; ?>
                     </span>
-                </a>
-                <a class="lp-btn lp-btn--secondary" href="<?= e($loginUrl) ?>">
-                    <span class="lp-btn__icon" aria-hidden="true">
-                        <?php $icon = 'play'; require BASE_PATH . '/frontend/components/ui/icon.php'; ?>
-                    </span>
-                    Entrar
                 </a>
             </div>
         </div>
@@ -191,23 +183,6 @@ $loginUrl = url('/login');
             <?php foreach ($faq as $index => $item): ?>
                 <?php require BASE_PATH . '/frontend/components/landing/faq-item.php'; ?>
             <?php endforeach; ?>
-        </div>
-    </div>
-</section>
-
-<section class="lp-cta" id="comecar" aria-labelledby="cta-title">
-    <div class="lp-container">
-        <div class="lp-cta__panel" data-reveal>
-            <span class="lp-cta__orb lp-cta__orb--one" aria-hidden="true"></span>
-            <span class="lp-cta__orb lp-cta__orb--two" aria-hidden="true"></span>
-
-            <h2 class="lp-cta__title" id="cta-title">Comece a organizar seu comercial hoje</h2>
-            <p class="lp-cta__text">14 dias grátis, sem cartão de crédito. Cancele quando quiser.</p>
-
-            <div class="lp-cta__actions">
-                <a class="lp-btn lp-btn--white" href="<?= e($loginUrl) ?>">Criar conta grátis</a>
-                <a class="lp-btn lp-btn--ghost" href="#" data-soon="true">Falar com vendas</a>
-            </div>
         </div>
     </div>
 </section>

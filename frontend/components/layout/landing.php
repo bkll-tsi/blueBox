@@ -85,10 +85,6 @@ $loginUrl = url('/login');
 
             <div class="lp-nav__actions">
                 <a class="lp-nav__login" href="<?= e($loginUrl) ?>">Entrar</a>
-                <a class="lp-btn lp-btn--primary lp-btn--sm" href="<?= e($loginUrl) ?>">
-                    Começar agora
-                    <?php $icon = 'arrow-right'; require BASE_PATH . '/frontend/components/ui/icon.php'; ?>
-                </a>
             </div>
         </nav>
     </div>

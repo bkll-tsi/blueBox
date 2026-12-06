@@ -20,8 +20,7 @@ $isOpen = !empty($item['open']);
         >
             <span class="lp-faq__question"><?= e((string) $item['question']) ?></span>
             <span class="lp-faq__icon" aria-hidden="true">
-                <span class="lp-faq__bar"></span>
-                <span class="lp-faq__bar lp-faq__bar--vertical"></span>
+                <?php $icon = 'chevron-down'; require BASE_PATH . '/frontend/components/ui/icon.php'; ?>
             </span>
         </button>
     </h3>
