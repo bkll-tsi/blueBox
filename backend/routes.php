@@ -2,13 +2,11 @@
 
 declare(strict_types=1);
 
-use App\Core\Response;
+use App\Controllers\LandingController;
 
 /** @var \App\Core\Router $router */
 
-$router->get('/', static function (): void {
-    Response::redirect('/login');
-});
+$router->get('/', [LandingController::class, 'show']);
 
 foreach (glob(__DIR__ . '/routes/*.php') ?: [] as $routeFile) {
     require $routeFile;
