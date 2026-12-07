@@ -37,6 +37,7 @@ final class InviteAcceptanceService
     public const MSG_LIMITE = 'Não há vaga disponível. Fale com o administrador.';
     public const MSG_EQUIPE = 'Este e-mail já participa da equipe.';
     public const MSG_NOME = 'Informe seu nome.';
+    public const MSG_SOBRENOME = 'Informe seu sobrenome.';
     public const MSG_WHATSAPP = 'Informe um WhatsApp válido com DDD.';
     public const MSG_SENHA = 'A senha não atende à política mínima.';
     public const MSG_CONFIRMACAO = 'As senhas não conferem.';
@@ -115,14 +116,15 @@ final class InviteAcceptanceService
             return $this->falha($code, $this->mensagemEstado($code), $convite);
         }
 
-        $nomeCompleto = Str::collapseSpaces((string) ($dados['nome'] ?? ''));
-        [$nome, $sobrenome] = $this->dividirNome($nomeCompleto);
+        $nome = Str::collapseSpaces((string) ($dados['nome'] ?? ''));
+        $sobrenome = Str::collapseSpaces((string) ($dados['sobrenome'] ?? ''));
+        $nomeCompleto = trim($nome . ' ' . $sobrenome);
         $whatsapp = Str::digits((string) ($dados['whatsapp'] ?? ''));
         $senha = (string) ($dados['senha'] ?? '');
         $confirmacao = (string) ($dados['senha_confirmacao'] ?? '');
         $email = EmailValidator::normalize($convite->email);
 
-        $errors = $this->validar($nomeCompleto, $whatsapp, $senha, $confirmacao, $dados, $email, $nome, $sobrenome);
+        $errors = $this->validar($nome, $sobrenome, $nomeCompleto, $whatsapp, $senha, $confirmacao, $dados, $email);
 
         if ($errors !== []) {
             return $this->falha('validacao', 'Verifique os campos destacados.', $convite, $errors);
@@ -262,22 +264,26 @@ final class InviteAcceptanceService
      * @return array<string, string>
      */
     private function validar(
+        string $nome,
+        string $sobrenome,
         string $nomeCompleto,
         string $whatsapp,
         string $senha,
         string $confirmacao,
         array $dados,
-        string $email,
-        string $nome,
-        string $sobrenome
+        string $email
     ): array {
+        $nomePattern = "/^[\\p{L}][\\p{L}\\s'\\-]*[\\p{L}]$/u";
+
         $errors = Validator::validate([
-            'nome' => $nomeCompleto,
+            'nome' => $nome,
+            'sobrenome' => $sobrenome,
             'whatsapp' => $whatsapp,
             'senha' => $senha,
             'senha_confirmacao' => $confirmacao,
         ], [
-            'nome' => 'required|min:2|max:80',
+            'nome' => 'required|min:2|max:80|regex:' . $nomePattern,
+            'sobrenome' => 'required|min:2|max:80|regex:' . $nomePattern,
             'whatsapp' => 'required|regex:/^\\d{10,11}$/',
             'senha' => 'required',
             'senha_confirmacao' => 'required|same:senha',
@@ -285,6 +291,11 @@ final class InviteAcceptanceService
             'nome.required' => self::MSG_NOME,
             'nome.min' => self::MSG_NOME,
             'nome.max' => self::MSG_NOME,
+            'nome.regex' => self::MSG_NOME,
+            'sobrenome.required' => self::MSG_SOBRENOME,
+            'sobrenome.min' => self::MSG_SOBRENOME,
+            'sobrenome.max' => self::MSG_SOBRENOME,
+            'sobrenome.regex' => self::MSG_SOBRENOME,
             'whatsapp.required' => self::MSG_WHATSAPP,
             'whatsapp.regex' => self::MSG_WHATSAPP,
             'senha.required' => self::MSG_SENHA,
@@ -309,23 +320,6 @@ final class InviteAcceptanceService
     private function termosAceitos(mixed $valor): bool
     {
         return $valor === true || $valor === 1 || $valor === '1' || $valor === 'on' || $valor === 'true';
-    }
-
-    /**
-     * @return array{0:string,1:string}
-     */
-    private function dividirNome(string $nomeCompleto): array
-    {
-        if ($nomeCompleto === '' || !str_contains($nomeCompleto, ' ')) {
-            return [mb_substr($nomeCompleto, 0, 80, 'UTF-8'), ''];
-        }
-
-        [$primeiro, $resto] = explode(' ', $nomeCompleto, 2);
-
-        return [
-            mb_substr($primeiro, 0, 80, 'UTF-8'),
-            mb_substr($resto, 0, 80, 'UTF-8'),
-        ];
     }
 
     /**
