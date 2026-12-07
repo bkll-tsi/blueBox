@@ -490,7 +490,7 @@ function setupSignupFieldValidation(root) {
             }
 
             const { valid, message } = validate(type, input.value);
-            const showGreen = valid;
+            const showGreen = valid && (dirty || blurred);
 
             field?.classList.toggle('signup-field--valid', showGreen);
 

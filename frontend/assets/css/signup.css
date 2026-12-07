@@ -160,6 +160,11 @@ body.auth-page--signup .auth-card.signup-card--wide {
     width: 100%;
 }
 
+.signup-heading--center {
+    align-items: center;
+    text-align: center;
+}
+
 .signup-title {
     margin: 0;
     color: #192168;
@@ -168,6 +173,35 @@ body.auth-page--signup .auth-card.signup-card--wide {
     font-weight: 600;
     line-height: 42px;
     letter-spacing: 0;
+}
+
+.signup-title__accent {
+    color: #4E55B9;
+}
+
+.signup-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    min-width: 0;
+    text-align: center;
+}
+
+.signup-state__icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: #F4F6FC;
+    color: #4E55B9;
+}
+
+.signup-state .signup-actions {
+    padding: 8px 0 0;
 }
 
 .signup-subtitle {
@@ -246,6 +280,11 @@ body.auth-page--signup .auth-card.signup-card--wide {
     font-weight: 400;
     line-height: normal;
     white-space: nowrap;
+}
+
+.signup-hint--wrap {
+    white-space: normal;
+    line-height: 1.4;
 }
 
 .signup-control {
@@ -852,10 +891,6 @@ body.auth-page--signup .auth-card.signup-card--wide {
     justify-content: center;
 }
 
-.signup-btn--block {
-    width: 100%;
-}
-
 .signup-btn {
     display: inline-flex;
     align-items: center;
@@ -872,6 +907,10 @@ body.auth-page--signup .auth-card.signup-card--wide {
     text-decoration: none;
     cursor: pointer;
     transition: background .15s ease, border-color .15s ease, color .15s ease, transform .05s ease;
+}
+
+.signup-btn.signup-btn--block {
+    width: 100%;
 }
 
 .signup-btn--ghost {

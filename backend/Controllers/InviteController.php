@@ -55,6 +55,7 @@ final class InviteController
 
         $dados = [
             'nome' => $request->input('nome', ''),
+            'sobrenome' => $request->input('sobrenome', ''),
             'whatsapp' => $request->input('whatsapp', ''),
             'senha' => (string) $request->input('senha', ''),
             'senha_confirmacao' => (string) $request->input('senha_confirmacao', ''),
@@ -152,6 +153,7 @@ final class InviteController
     {
         return [
             'nome' => Str::collapseSpaces((string) ($dados['nome'] ?? '')),
+            'sobrenome' => Str::collapseSpaces((string) ($dados['sobrenome'] ?? '')),
             'whatsapp' => Str::digits((string) ($dados['whatsapp'] ?? '')),
             'termos' => $dados['termos'] ?? null,
         ];
