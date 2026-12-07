@@ -25,6 +25,8 @@ $authCardClass = $authVariant === 'signup'
         <link rel="stylesheet" href="<?= e(asset('css/login.css')) ?>">
     <?php elseif ($authVariant === 'signup'): ?>
         <link rel="stylesheet" href="<?= e(asset('css/signup.css')) ?>">
+        <!-- Componentes de senha compartilhados com a recuperação de senha -->
+        <link rel="stylesheet" href="<?= e(asset('css/password-recovery.css')) ?>">
     <?php elseif ($authVariant === 'password'): ?>
         <link rel="stylesheet" href="<?= e(asset('css/password-recovery.css')) ?>">
     <?php endif; ?>
