@@ -37,6 +37,12 @@ $paths = match ($icon) {
     'clock' => '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
     'target' => '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
     'spark' => '<path d="M12 3v4"/><path d="M12 17v4"/><path d="M3 12h4"/><path d="M17 12h4"/><path d="m5.6 5.6 2.8 2.8"/><path d="m15.6 15.6 2.8 2.8"/><path d="m18.4 5.6-2.8 2.8"/><path d="m8.4 15.6-2.8 2.8"/>',
+    'grid' => '<rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/>',
+    'file' => '<path d="M13.5 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5L13.5 3Z"/><path d="M13.5 3v5.5H19"/><path d="M9 13h6"/><path d="M9 17h4"/>',
+    'trend' => '<path d="M3.5 16.5 9 11l3.5 3.5L20 7"/><path d="M15 7h5v5"/>',
+    'play' => '<path d="m8.5 5.5 9 6.5-9 6.5v-13Z" fill="currentColor" stroke="none"/>',
+    'arrow-right' => '<path d="M4 12h15"/><path d="m13.5 6.5 6 5.5-6 5.5"/>',
+    'x' => '<path d="M6 6l12 12"/><path d="M18 6 6 18"/>',
     default => '<circle cx="12" cy="12" r="8.5"/>',
 };
 ?>
