@@ -844,7 +844,7 @@ Contadores de throttling para login, códigos, convites, uploads e requisições
 | negocios | responsavel_id | usuarios | N:1 | RESTRICT | CASCADE | Responsável pelo negócio. |
 | negocios | servico_id | servicos | N:1 (opcional) | SET NULL | CASCADE | Serviço de referência do negócio. |
 | negocios | criado_por | usuarios | N:1 | RESTRICT | CASCADE | Usuário que criou o negócio. |
-| negocios | fechado_por | usuarios | N:1 (opcional) | SET NULL | CASCADE | Usuário que marcou ganho/perdido. |
+| negocios | fechado_por | usuarios | N:1 (opcional) | RESTRICT | RESTRICT | Usuário que marcou ganho/perdido. |
 | negocio_historico | conta_id | contas | N:1 | RESTRICT | CASCADE | Histórico isolado por conta. |
 | negocio_historico | negocio_id | negocios | N:1 | CASCADE | CASCADE | Eventos do negócio. |
 | negocio_historico | usuario_id | usuarios | N:1 (opcional) | SET NULL | CASCADE | Autor do evento (NULL = sistema). |
@@ -870,6 +870,8 @@ Contadores de throttling para login, códigos, convites, uploads e requisições
 | execucoes_servico | responsavel_id | usuarios | N:1 | RESTRICT | CASCADE | Responsável pela execução. |
 | porte_historico | conta_id | contas | N:1 | RESTRICT | CASCADE | Histórico de porte da conta. |
 | porte_historico | alterado_por | usuarios | N:1 | RESTRICT | CASCADE | Administrador que alterou o porte. |
+
+> **Nota — `negocios.fechado_por`:** a FK usa `RESTRICT/RESTRICT` (e não `SET NULL/CASCADE`) porque o MariaDB não permite `CHECK` em coluna que recebe ação referencial (erro 1901). Como usuários são excluídos apenas logicamente (`usuarios.excluido_em`), o histórico de quem fechou o negócio é preservado.
 
 ## 6. Índices
 
