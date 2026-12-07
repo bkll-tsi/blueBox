@@ -7,8 +7,11 @@ ALTER TABLE negocios
     ADD COLUMN fechado_por BIGINT UNSIGNED NULL AFTER data_fechamento,
     ADD COLUMN motivo_perda VARCHAR(255) NULL AFTER fechado_por,
     ADD KEY idx_negocios_fechado_por (conta_id, fechado_por),
+    -- RESTRICT (e não SET NULL/CASCADE): o MariaDB não permite CHECK em coluna
+    -- que recebe ação referencial (erro 1901). Usuários são excluídos por soft
+    -- delete (usuarios.excluido_em), então RESTRICT preserva o histórico.
     ADD CONSTRAINT fk_negocios_fechado_por FOREIGN KEY (fechado_por)
-        REFERENCES usuarios (id) ON DELETE SET NULL ON UPDATE CASCADE,
+        REFERENCES usuarios (id) ON DELETE RESTRICT ON UPDATE RESTRICT,
     ADD CONSTRAINT chk_negocios_ganho CHECK (
         status <> 'ganho'
         OR (
