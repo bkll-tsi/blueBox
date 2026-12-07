@@ -133,6 +133,7 @@ function setupPasswordStrength(root) {
     const label = strength.querySelector('[data-strength-label]');
     const hint = strength.querySelector('[data-strength-hint]');
     const error = root.querySelector('[data-password-error]');
+    const emptyMessage = input.getAttribute('data-password-empty') || 'Informe a nova senha.';
     let interacted = false;
     let blurred = false;
 
@@ -172,7 +173,7 @@ function setupPasswordStrength(root) {
         if (error && interacted) {
             if (showEmptyError) {
                 error.hidden = false;
-                error.textContent = 'Informe a nova senha.';
+                error.textContent = emptyMessage;
             } else if (showInvalidError) {
                 error.hidden = false;
                 error.textContent = 'A senha informada não atende aos requisitos mínimos necessários';
@@ -286,6 +287,7 @@ function setupPasswordMatch(root) {
 
     const label = match ? match.querySelector('[data-password-match-label]') : null;
     const confirmControl = confirm.closest('.recovery-control');
+    const emptyMessage = confirm.getAttribute('data-password-confirm-empty') || 'Confirme a nova senha';
     let interacted = false;
     let blurred = false;
 
@@ -322,7 +324,7 @@ function setupPasswordMatch(root) {
         if (showEmptyError) {
             match.classList.add('recovery-match--invalid');
             if (label) {
-                label.textContent = 'Confirme a nova senha';
+                label.textContent = emptyMessage;
             }
             return;
         }
