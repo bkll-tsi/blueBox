@@ -830,6 +830,9 @@ storage/logs/mail.log
 
 | Documento | Conteúdo |
 | --- | --- |
+| [`docs/ESCOPO_DO_PROJETO.pdf`](docs/ESCOPO_DO_PROJETO.pdf) | Escopo do projeto (PDF) |
+| [`docs/PRD.md`](docs/PRD.md) | PRD v2.0 alinhado ao repositório remoto |
+| [`docs/PROJECT_DEFINITION.md`](docs/PROJECT_DEFINITION.md) | Definição do projeto, equipe, aplicação e entidades |
 | [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) | Papel das pastas e fluxo entre interface, PHP e banco |
 | [`database/README.md`](database/README.md) | Estrutura do banco, migrations, seeds e convenções |
 | [`database/seed.md`](database/seed.md) | Guia completo do `bin/init-db.php` |
@@ -837,7 +840,8 @@ storage/logs/mail.log
 | [`docs/SETUP_XAMPP.md`](docs/SETUP_XAMPP.md) | Configuração do ambiente XAMPP; para o banco, veja `database/README.md` |
 | [`docs/MODELAGEM_BANCO.md`](docs/MODELAGEM_BANCO.md) | Modelagem conceitual do banco (documento em revisão) |
 | [`docs/GIT_WORKFLOW.md`](docs/GIT_WORKFLOW.md) | Fluxo de branches e Pull Requests |
-| [`docs/IDENTIDADE_VISUAL.md`](docs/IDENTIDADE_VISUAL.md) | Diretrizes de identidade visual |
+| [`docs/IDENTIDADE_VISUAL.md`](docs/IDENTIDADE_VISUAL.md) | Resumo da identidade visual, tokens e componentes |
+| [`docs/DESIGN_GUIDE_BLUEBOX_v2.pdf`](docs/DESIGN_GUIDE_BLUEBOX_v2.pdf) | Design Guide e Manual de Identidade Visual (PDF, v2 alinhada à aplicação) |
 
 ---
 
@@ -846,4 +850,4 @@ storage/logs/mail.log
   Projeto acadêmico da equipe <strong>Bkll</strong>, desenvolvido com PHP puro, MySQL e muita organização.
 </p>
 
-> **Última revisão:** 07/12/2026.
+> **Última revisão:** 09/12/2026.
