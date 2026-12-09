@@ -831,6 +831,7 @@ storage/logs/mail.log
 | Documento | Conteúdo |
 | --- | --- |
 | [`docs/ESCOPO_DO_PROJETO.pdf`](docs/ESCOPO_DO_PROJETO.pdf) | Escopo do projeto (PDF) |
+| [`docs/CRONOGRAMA_DO_PROJETO.xlsx`](docs/CRONOGRAMA_DO_PROJETO.xlsx) | Cronograma do projeto (XLSX, com apresentação em 04/12) |
 | [`docs/PRD.md`](docs/PRD.md) | PRD v2.0 alinhado ao repositório remoto |
 | [`docs/PROJECT_DEFINITION.md`](docs/PROJECT_DEFINITION.md) | Definição do projeto, equipe, aplicação e entidades |
 | [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) | Papel das pastas e fluxo entre interface, PHP e banco |
