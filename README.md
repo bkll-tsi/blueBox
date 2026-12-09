@@ -139,16 +139,16 @@ O **administrador** é o titular da conta e não ocupa vaga de colaborador. O **
 O Blue Box usa uma arquitetura **MVC em PHP puro**, com front controller, roteador próprio, middlewares nomeados e separação entre Controller, Service, Repository, Model/DTO e View.
 
 ```mermaid
-flowchart LR
-    U[Usuário] --> A[Apache + .htaccess]
+flowchart TD
+    U[Usuário] --> A["Apache + .htaccess"]
     A --> F[index.php]
     F --> B[bootstrap.php]
-    B --> R[Router + Middleware]
+    B --> R["Router + Middlewares"]
     R --> C[Controller]
     C --> S[Service]
     S --> P[Repository]
     P --> D[(MySQL)]
-    C --> V[View PHP + Componentes]
+    C --> V["View PHP + Componentes"]
     V --> U
 ```
 
