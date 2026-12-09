@@ -1,0 +1,75 @@
+LICENÇA PROPRIETÁRIA — TODOS OS DIREITOS RESERVADOS
+
+Copyright (c) 2026 Blue Box — Kaique Ribeiro, Leonardo Oliveira, Luis Felipe e Eduardo Inocencio
+
+Todos os direitos reservados.
+
+Este repositório e todo o seu conteúdo — incluindo, sem limitação, código-fonte,
+documentação, esquemas de banco de dados, scripts, textos, imagens, identidade
+visual e demais materiais — são de propriedade exclusiva dos titulares acima
+identificados e estão protegidos pela Lei nº 9.609/1998 (Lei do Software) e pela
+Lei nº 9.610/1998 (Lei de Direitos Autorais).
+
+1. TITULARIDADE
+   1.1. Os direitos patrimoniais sobre o projeto Blue Box pertencem, em conjunto,
+        aos titulares identificados nesta licença.
+   1.2. Nenhuma disposição deste documento transfere, total ou parcialmente, a
+        titularidade ou os direitos patrimoniais sobre o projeto a terceiros.
+
+2. RESTRIÇÕES DE USO
+   2.1. É proibido, sem autorização prévia e expressa por escrito dos titulares:
+        a) copiar, reproduzir ou armazenar o conteúdo para qualquer finalidade
+           além da leitura e avaliação permitidas no item 3;
+        b) modificar, adaptar, traduzir ou criar trabalhos derivados;
+        c) distribuir, publicar, sublicenciar, arrendar ou vender o conteúdo;
+        d) utilizar o conteúdo, no todo ou em parte, para fins comerciais,
+           incluindo oferta de produtos ou serviços, ainda que modificado;
+        e) incorporar o conteúdo a outro projeto, produto ou repositório;
+        f) remover ou alterar avisos de copyright, marca ou autoria.
+
+3. PERMISSÃO LIMITADA PARA AVALIAÇÃO
+   3.1. É permitido visualizar o conteúdo publicamente e executá-lo localmente
+        exclusivamente para fins de avaliação acadêmica, estudo e verificação
+        técnica por professores, avaliadores e demais interessados.
+   3.2. A permissão do item 3.1 não autoriza redistribuição, publicação de forks
+        públicos, uso comercial ou disponibilização do software a terceiros.
+   3.3. O acesso público ao repositório não constitui licença de uso, cópia,
+        modificação ou exploração comercial.
+
+4. CONTRIBUIÇÕES
+   4.1. Contribuições somente serão aceitas mediante concordância expressa com
+        esta licença e com a cessão dos direitos patrimoniais correspondentes aos
+        titulares do projeto.
+   4.2. Ao enviar uma contribuição, o autor declara ser titular dos direitos sobre
+        o material e autoriza sua incorporação ao projeto nos termos deste item.
+
+5. COMPONENTES DE TERCEIROS
+   5.1. Componentes de terceiros eventualmente incluídos no repositório (por
+        exemplo, fontes tipográficas e bibliotecas) permanecem regidos por suas
+        próprias licenças originais, que prevalecem sobre esta licença no que
+        couber.
+
+6. ISENÇÃO DE GARANTIAS
+   6.1. O conteúdo é fornecido "no estado em que se encontra" ("as is"), sem
+        garantias de qualquer natureza, expressas ou implícitas, incluindo, mas
+        não se limitando, garantias de adequação a uma finalidade específica,
+        comercialização ou não violação de direitos de terceiros.
+   6.2. Os titulares não se responsabilizam por quaisquer danos diretos ou
+        indiretos decorrentes do uso, da impossibilidade de uso ou da
+        interpretação do conteúdo.
+
+7. LICENCIAMENTO COMERCIAL
+   7.1. O uso comercial, a distribuição ou qualquer exploração econômica do
+        projeto dependem de autorização prévia e expressa dos titulares, mediante
+        instrumento próprio.
+   7.2. Solicitações de licenciamento devem ser dirigidas aos titulares por meio
+        dos canais de contato indicados no repositório.
+
+8. LEGISLAÇÃO APLICÁVEL
+   8.1. Esta licença é regida pelas leis da República Federativa do Brasil,
+        em especial pela Lei nº 9.609/1998 e pela Lei nº 9.610/1998.
+   8.2. Fica eleito o foro da comarca dos titulares para dirimir eventuais
+        controvérsias, ressalvadas as hipóteses de competência legal obrigatória.
+
+Blue Box — CRM para prestadores de serviço MEI, ME e EPP.
+Repositório: https://github.com/bkll-tsi/blueBox
