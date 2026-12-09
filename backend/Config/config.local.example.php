@@ -21,14 +21,14 @@ return [
     ],
     'mail' => [
         
-        'driver' => 'laijtuauntbfjweq' ? 'smtp' : 'log',
-        'from' => 'naoresponda.bluebox@gmail.com',
+        'driver' => 'log',
+        'from' => 'seu-email@gmail.com',
         'from_name' => 'Blue Box',
         'smtp' => [
             'host' => 'smtp.gmail.com',
             'port' => 587,
-            'username' => 'naoresponda.bluebox@gmail.com',
-            'password' => 'laijtuauntbfjweq',
+            'username' => 'seu-email@gmail.com',
+            'password' => 'sua-senha-de-app',
             
             'encryption' => 'tls',
             'timeout' => 15,
