@@ -18,6 +18,8 @@ database/
 ├── database.sql          → schema base (contas, usuários e autenticação)
 ├── migrations/           → evolução incremental do schema
 ├── seeds/                → massas de teste e demonstração
+├── queries/              → consultas DQL de relatórios
+├── dump/                 → dump lógico completo do banco
 └── README.md             → este guia
 ```
 
@@ -59,6 +61,32 @@ Massas opcionais, **somente para desenvolvimento**:
 - `task-20-painel-testes.sql`: massa do painel para as contas 9001–9006.
 
 Os seeds são destrutivos para as contas de teste utilizadas. Credenciais e detalhes estão em `seeds/seed-demo.md`.
+
+### `queries/`
+
+Consultas **DQL** somente leitura para relatórios e conferência:
+
+- `dql-relatorios.sql`: funil por etapa, faturamento mensal, conversão, ranking, motivos de perda, origem, clientes, serviços, agenda, equipe/vagas, propostas, documentos, notificações e negócios atrasados.
+
+Execute com:
+
+```powershell
+Get-Content database\queries\dql-relatorios.sql -Raw | C:\xampp\mysql\bin\mysql.exe -u root --default-character-set=utf8mb4 bluebox
+```
+
+As consultas usam `@conta_id`, `@inicio` e `@fim`; ajuste no início do arquivo.
+
+### `dump/`
+
+- `bluebox_dump.sql`: dump lógico completo (schema + dados) gerado com `mysqldump`, incluindo `CREATE DATABASE`, tabelas, FKs, dados e `schema_migrations`.
+
+Restauração em ambiente de teste:
+
+```powershell
+C:\xampp\mysql\bin\mysql.exe -u root < database\dump\bluebox_dump.sql
+```
+
+> O dump contém `DROP TABLE` e recria o banco `bluebox`; use apenas em ambiente local/homologação. Os dados são fictícios do seed.
 
 ## Como criar e atualizar o banco
 
