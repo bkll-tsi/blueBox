@@ -1110,4 +1110,16 @@ O diagrama exportado do MySQL está em:
 - `docs/modelagem/bluebox_diagrama_mysql.pdf` (A3, paisagem);
 - `docs/modelagem/bluebox_diagrama_mysql.svg` (vetorial, com todos os campos).
 
+### 9.1 Diagrama EER do MySQL Workbench
+
+O modelo EER oficial — 22 tabelas e 50 chaves estrangeiras — foi construído no **MySQL Workbench 8.0** por engenharia reversa do schema `bluebox` (`Database → Reverse Engineer`), organizado por domínios em oito colunas, sem tabelas sobrepostas:
+
+- `docs/modelagem/bluebox_modelo.mwb` — modelo EER editável (fonte dos diagramas);
+- `docs/modelagem/bluebox_diagrama_workbench.pdf` — exportação em página única (1118 × 783 pt);
+- `docs/modelagem/bluebox_diagrama_workbench.svg` — exportação vetorial, com todas as colunas, tipos e FKs.
+
+Para regerar os arquivos, abra o `.mwb` no Workbench e use `File → Export → Export as SVG...` ou `Export as Single Page PDF...`. Para refazer o modelo do zero, use `Database → Reverse Engineer`, conecte em `127.0.0.1:3306`, selecione o schema `bluebox` e mantenha “Place imported objects on a diagram” marcado; em seguida `Arrange → Autolayout`.
+
+> **Observação:** o reverse engineering do Workbench 8 exige um servidor MySQL 8. Contra o MariaDB 10.4 do XAMPP o parser do Workbench aborta (`db.mysql.parser.grt.dll`) ao ler o schema. Nesse caso, importe `database/dump/bluebox_dump.sql` em um MySQL 8 local e aponte o Workbench para essa instância antes de gerar o diagrama.
+
 O DDL executável é mantido em `database/database.sql` + `database/migrations/` e validado no XAMPP/MariaDB.
