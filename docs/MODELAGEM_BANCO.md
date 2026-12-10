@@ -8,7 +8,7 @@
 
 ## 1. Visão geral
 
-O Blue Box é um CRM web para prestadores de serviço formalizados como MEI, ME ou EPP. O banco é **multi-tenant por conta**: cada empresa enxerga apenas seus próprios dados, e todas as entidades de negócio carregam `conta_id`. O modelo tem **17 tabelas**, **40 chaves estrangeiras**, **34 índices** e **21 regras de integridade**.
+O Blue Box é um CRM web para prestadores de serviço formalizados como MEI, ME ou EPP. O banco é **multi-tenant por conta**: cada empresa enxerga apenas seus próprios dados, e todas as entidades de negócio carregam `conta_id`. O modelo tem **21 tabelas**, **50 chaves estrangeiras**, **76 índices** e **21 regras de integridade**.
 
 O modelo cobre: cadastro em três etapas e trial de 14 dias; autenticação com confirmação de e-mail e recuperação de senha; gestão de equipe com limite por porte e convites; clientes e catálogo de serviços; funil de vendas com seis etapas; tarefas, documentos, propostas, interações e pessoas do negócio; execução dos serviços ganhos; e relatórios.
 
@@ -217,9 +217,11 @@ O administrador é um `USUARIO` com papel `administrador` e não ocupa vaga de c
 | EXECUCAO_SERVICO | execucoes_servico | Execução do serviço de um negócio ganho (1:1). |
 | PORTE_HISTORICO | porte_historico | Auditoria de mudança de porte/ramo da conta. |
 
+> O MER acima destaca o núcleo de negócio. As tabelas `negocio_comentarios`, `motivos_perda`, `notificacoes` e `remember_tokens` completam o modelo e estão detalhadas no DER e no dicionário de dados.
+
 ## 3. DER — Modelo Relacional
 
-O DER detalha as 17 tabelas com tipos, PK, FK, UK e os principais domínios. As linhas representam as chaves estrangeiras.
+O DER detalha as 21 tabelas com tipos, PK, FK, UK e os principais domínios. As linhas representam as chaves estrangeiras.
 
 ```mermaid
 erDiagram
@@ -468,6 +470,51 @@ erDiagram
         datetime bloqueado_ate "NULL"
     }
 
+    NEGOCIO_COMENTARIOS {
+        bigint id PK "AUTO_INCREMENT"
+        bigint conta_id FK "FK -> CONTAS.id"
+        bigint negocio_id FK "FK -> NEGOCIOS.id"
+        bigint usuario_id FK "FK -> USUARIOS.id"
+        text conteudo "NOT NULL, pode conter mencoes"
+        datetime criado_em "NOT NULL"
+        datetime atualizado_em "NULL"
+    }
+
+    MOTIVOS_PERDA {
+        bigint id PK "AUTO_INCREMENT"
+        bigint conta_id FK "FK -> CONTAS.id"
+        varchar(40) nome "NOT NULL, UK (conta_id, nome)"
+        bigint criado_por FK "FK -> USUARIOS.id, NULL"
+        datetime criado_em "NOT NULL"
+    }
+
+    NOTIFICACOES {
+        bigint id PK "AUTO_INCREMENT"
+        bigint conta_id FK "FK -> CONTAS.id"
+        bigint usuario_id FK "FK -> USUARIOS.id"
+        bigint negocio_id FK "FK -> NEGOCIOS.id"
+        bigint comentario_id FK "FK -> NEGOCIO_COMENTARIOS.id, NULL"
+        varchar(40) tipo "default mencao"
+        varchar(160) titulo "NOT NULL"
+        varchar(500) mensagem "NOT NULL"
+        varchar(500) url "NOT NULL"
+        datetime lida_em "NULL"
+        datetime criado_em "NOT NULL"
+    }
+
+    REMEMBER_TOKENS {
+        bigint id PK "AUTO_INCREMENT"
+        bigint usuario_id FK "FK -> USUARIOS.id"
+        char(24) selector UK "NOT NULL, unico"
+        char(64) token_hash "NOT NULL, SHA-256"
+        int session_version "NOT NULL"
+        datetime expira_em "NOT NULL"
+        datetime ultimo_uso_em "NULL"
+        varchar(45) ip "NULL"
+        varchar(255) user_agent "NULL"
+        datetime criado_em "NOT NULL"
+    }
+
     CONTAS ||--o{ USUARIOS : "possui"
     CONTAS ||--o{ CONVITES : "emite"
     CONTAS ||--o{ CLIENTES : "possui"
@@ -506,6 +553,18 @@ erDiagram
     NEGOCIOS ||--o{ INTERACOES : "registra"
     NEGOCIOS ||--o{ NEGOCIO_PESSOAS : "envolve"
     NEGOCIOS ||--o| EXECUCOES_SERVICO : "gera"
+    NEGOCIOS ||--o{ NEGOCIO_COMENTARIOS : "comenta"
+    NEGOCIOS ||--o{ NOTIFICACOES : "referencia"
+    NEGOCIO_COMENTARIOS ||--o{ NOTIFICACOES : "origina"
+
+    CONTAS ||--o{ NEGOCIO_COMENTARIOS : "isola"
+    CONTAS ||--o{ MOTIVOS_PERDA : "isola"
+    CONTAS ||--o{ NOTIFICACOES : "isola"
+
+    USUARIOS ||--o{ NEGOCIO_COMENTARIOS : "autor"
+    USUARIOS ||--o{ MOTIVOS_PERDA : "criado_por"
+    USUARIOS ||--o{ NOTIFICACOES : "recebe"
+    USUARIOS ||--o{ REMEMBER_TOKENS : "tokens"
 ```
 
 **Legenda:** `PK` chave primária · `FK` chave estrangeira · `UK` chave única · `NULL` campo opcional. Os comentários entre aspas resumem a regra do campo.
@@ -827,6 +886,67 @@ Contadores de throttling para login, códigos, convites, uploads e requisições
 | contador | INT UNSIGNED | Sim | — | 1 | Quantidade de ocorrências na janela. |
 | bloqueado_ate | DATETIME | Não | — | NULL | Fim do bloqueio, quando aplicável. |
 
+### 4.18 `negocio_comentarios`
+
+Comentários publicados na aba Histórico do negócio. O texto pode conter menções (`@usuario`) que geram notificações internas.
+
+| Campo | Tipo | Obrigatório | Chave | Default | Descrição / regra |
+|---|---|---|---|---|---|
+| id | BIGINT UNSIGNED | Sim | PK | AUTO_INCREMENT | Identificador único do comentário. |
+| conta_id | BIGINT UNSIGNED | Sim | FK | — | Conta proprietária (FK -> contas.id). |
+| negocio_id | BIGINT UNSIGNED | Sim | FK | — | Negócio comentado (FK -> negocios.id). |
+| usuario_id | BIGINT UNSIGNED | Sim | FK | — | Autor do comentário (FK -> usuarios.id). |
+| conteudo | TEXT | Sim | — | — | Texto do comentário; pode conter menções. |
+| criado_em | DATETIME | Sim | — | CURRENT_TIMESTAMP | Data/hora da publicação. |
+| atualizado_em | DATETIME | Não | — | NULL | Data/hora da última edição. |
+
+### 4.19 `motivos_perda`
+
+Motivos de perda personalizados por conta. Os motivos padrão do sistema permanecem no código; esta tabela guarda apenas os criados pelo usuário.
+
+| Campo | Tipo | Obrigatório | Chave | Default | Descrição / regra |
+|---|---|---|---|---|---|
+| id | BIGINT UNSIGNED | Sim | PK | AUTO_INCREMENT | Identificador único do motivo. |
+| conta_id | BIGINT UNSIGNED | Sim | FK | — | Conta proprietária (FK -> contas.id). |
+| nome | VARCHAR(40) | Sim | — | — | Nome do motivo; único por conta. |
+| criado_por | BIGINT UNSIGNED | Não | FK | NULL | Usuário que criou o motivo (FK -> usuarios.id). |
+| criado_em | DATETIME | Sim | — | CURRENT_TIMESTAMP | Data/hora de criação. |
+
+### 4.20 `notificacoes`
+
+Notificações internas geradas por menções em comentários de negócio. Cada registro pertence a um usuário e a uma conta.
+
+| Campo | Tipo | Obrigatório | Chave | Default | Descrição / regra |
+|---|---|---|---|---|---|
+| id | BIGINT UNSIGNED | Sim | PK | AUTO_INCREMENT | Identificador único da notificação. |
+| conta_id | BIGINT UNSIGNED | Sim | FK | — | Conta proprietária (FK -> contas.id). |
+| usuario_id | BIGINT UNSIGNED | Sim | FK | — | Usuário que recebe a notificação (FK -> usuarios.id). |
+| negocio_id | BIGINT UNSIGNED | Sim | FK | — | Negócio relacionado (FK -> negocios.id). |
+| comentario_id | BIGINT UNSIGNED | Não | FK | NULL | Comentário que originou a menção (FK -> negocio_comentarios.id). |
+| tipo | VARCHAR(40) | Sim | — | mencao | Tipo da notificação. |
+| titulo | VARCHAR(160) | Sim | — | — | Título exibido no sino. |
+| mensagem | VARCHAR(500) | Sim | — | — | Texto da notificação. |
+| url | VARCHAR(500) | Sim | — | — | Link direto para o negócio/comentário. |
+| lida_em | DATETIME | Não | — | NULL | Data/hora da leitura; NULL = não lida. |
+| criado_em | DATETIME | Sim | — | CURRENT_TIMESTAMP | Data/hora de criação. |
+
+### 4.21 `remember_tokens`
+
+Tokens persistentes de “lembrar de mim”. O cookie guarda seletor + validador; o banco armazena apenas o hash do validador.
+
+| Campo | Tipo | Obrigatório | Chave | Default | Descrição / regra |
+|---|---|---|---|---|---|
+| id | BIGINT UNSIGNED | Sim | PK | AUTO_INCREMENT | Identificador único do token. |
+| usuario_id | BIGINT UNSIGNED | Sim | FK | — | Usuário autenticado (FK -> usuarios.id). |
+| selector | CHAR(24) | Sim | UK | — | Seletor público do cookie; único. |
+| token_hash | CHAR(64) | Sim | — | — | SHA-256 do validador; o valor puro não é armazenado. |
+| session_version | INT UNSIGNED | Sim | — | — | Versão da sessão no momento da emissão. |
+| expira_em | DATETIME | Sim | — | — | Expiração do token. |
+| ultimo_uso_em | DATETIME | Não | — | NULL | Último uso do token. |
+| ip | VARCHAR(45) | Não | — | NULL | IP de origem. |
+| user_agent | VARCHAR(255) | Não | — | NULL | User agent de origem. |
+| criado_em | DATETIME | Sim | — | CURRENT_TIMESTAMP | Data/hora de criação. |
+
 ## 5. Relacionamentos (chaves estrangeiras)
 
 | Origem | Campo | Destino | Cardinalidade | ON DELETE | ON UPDATE | Descrição |
@@ -870,6 +990,16 @@ Contadores de throttling para login, códigos, convites, uploads e requisições
 | execucoes_servico | responsavel_id | usuarios | N:1 | RESTRICT | CASCADE | Responsável pela execução. |
 | porte_historico | conta_id | contas | N:1 | RESTRICT | CASCADE | Histórico de porte da conta. |
 | porte_historico | alterado_por | usuarios | N:1 | RESTRICT | CASCADE | Administrador que alterou o porte. |
+| negocio_comentarios | conta_id | contas | N:1 | RESTRICT | CASCADE | Comentário isolado por conta. |
+| negocio_comentarios | negocio_id | negocios | N:1 | CASCADE | CASCADE | Comentários do negócio. |
+| negocio_comentarios | usuario_id | usuarios | N:1 | RESTRICT | CASCADE | Autor do comentário. |
+| motivos_perda | conta_id | contas | N:1 | CASCADE | CASCADE | Motivo personalizado da conta. |
+| motivos_perda | criado_por | usuarios | N:1 (opcional) | SET NULL | CASCADE | Usuário que criou o motivo. |
+| notificacoes | conta_id | contas | N:1 | CASCADE | CASCADE | Notificação isolada por conta. |
+| notificacoes | usuario_id | usuarios | N:1 | CASCADE | CASCADE | Destinatário da notificação. |
+| notificacoes | negocio_id | negocios | N:1 | CASCADE | CASCADE | Negócio relacionado. |
+| notificacoes | comentario_id | negocio_comentarios | N:1 (opcional) | CASCADE | CASCADE | Comentário que gerou a menção. |
+| remember_tokens | usuario_id | usuarios | N:1 | CASCADE | CASCADE | Tokens persistentes do usuário. |
 
 > **Nota — `negocios.fechado_por`:** a FK usa `RESTRICT/RESTRICT` (e não `SET NULL/CASCADE`) porque o MariaDB não permite `CHECK` em coluna que recebe ação referencial (erro 1901). Como usuários são excluídos apenas logicamente (`usuarios.excluido_em`), o histórico de quem fechou o negócio é preservado.
 
@@ -911,6 +1041,19 @@ Contadores de throttling para login, códigos, convites, uploads e requisições
 | porte_historico | idx_porte_conta | conta_id, criado_em | INDEX |
 | rate_limits | uq_rate_chave_janela | chave, janela_inicio | UNIQUE |
 | rate_limits | idx_rate_limpeza | janela_inicio | INDEX |
+| negocio_comentarios | idx_comentarios_negocio | negocio_id, criado_em | INDEX |
+| negocio_comentarios | idx_comentarios_conta_negocio | conta_id, negocio_id, criado_em | INDEX |
+| negocio_comentarios | idx_comentarios_usuario | usuario_id | INDEX |
+| motivos_perda | uq_motivos_perda_conta_nome | conta_id, nome | UNIQUE |
+| motivos_perda | idx_motivos_perda_conta | conta_id, criado_em | INDEX |
+| notificacoes | uq_notificacoes_usuario_comentario | usuario_id, comentario_id | UNIQUE |
+| notificacoes | idx_notificacoes_usuario | conta_id, usuario_id, lida_em, criado_em | INDEX |
+| notificacoes | idx_notificacoes_negocio | negocio_id | INDEX |
+| remember_tokens | uq_remember_selector | selector | UNIQUE |
+| remember_tokens | idx_remember_usuario | usuario_id, expira_em | INDEX |
+| remember_tokens | idx_remember_expira | expira_em | INDEX |
+
+> A tabela acima prioriza os índices de consulta. O banco possui **76 índices** no total, incluindo os índices automáticos criados pelas chaves estrangeiras.
 
 ## 7. Domínios (ENUM)
 
@@ -962,4 +1105,9 @@ Contadores de throttling para login, códigos, convites, uploads e requisições
 
 Os diagramas deste documento são Mermaid puro. Para visualizá-los, use a extensão Mermaid do VS Code, o preview do GitHub ou cole o bloco em [mermaid.live](https://mermaid.live).
 
-O DDL executável é mantido em `database/database.sql` e validado no XAMPP/MariaDB.
+O diagrama exportado do MySQL está em:
+
+- `docs/modelagem/bluebox_diagrama_mysql.pdf` (A3, paisagem);
+- `docs/modelagem/bluebox_diagrama_mysql.svg` (vetorial, com todos os campos).
+
+O DDL executável é mantido em `database/database.sql` + `database/migrations/` e validado no XAMPP/MariaDB.
